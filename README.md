@@ -5,6 +5,7 @@
 [![CI](https://github.com/xmChloe/skillbridge/actions/workflows/ci.yml/badge.svg)](https://github.com/xmChloe/skillbridge/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.8%20%7C%203.12-6e514a)](https://www.python.org/)
 [![Tests](https://img.shields.io/badge/tests-pytest-6e514a)](tests/)
+[![Coverage](https://img.shields.io/badge/coverage-62%25-6e514a)](docs/toolchain.md)
 
 SkillBridge 是一个**课程码封闭、纯在线、异步**的代际微课互学 Web 应用：学员可以发布一节微课，也可以学别人的微课；学完提交证据，作者给 3 个反馈，系统记录学习档案和徽章。
 
@@ -33,8 +34,10 @@ SkillBridge 是一个**课程码封闭、纯在线、异步**的代际微课互�
 | AI 编程助手 | DeepSeek Harness（AI coding agent） | 需求拆解、代码草稿、测试草稿、文档初稿 |
 | 全局规范 | [`prompt_contract.md`](prompt_contract.md) + [`.cursorrules`](.cursorrules) | 技术约束、AI 行为边界、Definition of Done |
 | 后端 | Python 3.8+、标准库 `wsgiref`、`sqlite3`、Jinja2 | 不引入 Flask/Django |
-| 测试 | PyTest | 核心逻辑单元测试 + 手工 smoke test |
-| CI | GitHub Actions | Python 3.8 / 3.12 双版本跑 `pytest` |
+| 测试 | PyTest + pytest-cov | 15 个测试；覆盖率 62%，CI 门槛 60% |
+| CI | GitHub Actions | Python 3.8 / 3.12 双版本跑 `pytest` + coverage |
+
+工具链的具体配置、VS Code 设置和 Actions 截图见 [`docs/toolchain.md`](docs/toolchain.md)。
 
 ## 项目简介
 
@@ -79,11 +82,12 @@ python -m pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest -q
 ```
 
-当前单元测试覆盖：
+当前 15 个测试，覆盖率 62%，CI 门槛 60%：
 
 - `tests/test_auth.py`：密码哈希、畸形哈希、Session token、`safe_next` 开放重定向
 - `tests/test_helpers.py`：标签归一化、整数解析、HTTP 状态短语
 - `tests/test_db.py`：演示数据初始化、徽章规则幂等
+- `tests/test_routes.py`：未登录跳转、登录、开始学习、提交证据、作者反馈、CSRF 拒绝
 
 手工集成测试（需要先启动服务）：
 
@@ -97,7 +101,7 @@ CI 配置在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，在 Python
 ## GitHub 记录
 
 - [Issues](https://github.com/xmChloe/skillbridge/issues)：6 个功能 Issue，含 Given-When-Then
-- [Projects](https://github.com/users/xmChloe/projects/1)：6 个 Issue 的看板
+- [Done 看板](https://github.com/xmChloe/skillbridge/issues?q=label%3Astatus%3Adone)：用 `status:done` 标签表示已完成列
 - [Pull Requests](https://github.com/xmChloe/skillbridge/pulls)：特性分支 + PR 合并记录
 - [Actions](https://github.com/xmChloe/skillbridge/actions)：Python 3.8 / 3.12 CI 绿灯
 
