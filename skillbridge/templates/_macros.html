@@ -1,0 +1,40 @@
+{% macro lesson_card(lesson) %}
+<a class="lesson-card" href="/lessons/{{ lesson.id }}">
+  <div class="card-top">
+    <span class="tag cat-{{ lesson.category }}">{{ CATEGORIES[lesson.category] }}</span>
+    <span class="muted small">{{ lesson.completed_count or 0 }} 人学过</span>
+  </div>
+  <h3>{{ lesson.title }}</h3>
+  <p class="goal">{{ lesson.goal }}</p>
+  <div class="meta">
+    <span>{{ lesson.author_name }}</span>
+    <span class="dot">·</span>
+    <span>{{ lesson.created_at|date_only }}</span>
+  </div>
+  <div class="tag-row">
+    {% for tag in lesson.tags_list[:3] %}<span class="tag">{{ tag }}</span>{% endfor %}
+  </div>
+</a>
+{% endmacro %}
+
+{% macro badge_chip(badge) %}
+<div class="badge-chip" title="{{ badge.description }}">
+  <span class="badge-dot"></span>
+  <span>
+    <strong>{{ badge.label }}</strong>
+    <small>{{ badge.description }}</small>
+  </span>
+</div>
+{% endmacro %}
+
+{% macro rating(value) %}
+  {% if value is not none and value != '' %}
+    <span class="rating">{{ '%.1f'|format(value) }}<small>/5</small></span>
+  {% else %}
+    <span class="muted">暂无评分</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro status_pill(status) %}
+  <span class="status status-{{ status }}">{{ STATUS_LABELS[status] }}</span>
+{% endmacro %}

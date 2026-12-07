@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_pill, rating %}
+{% block title %}{{ lesson.title }} · SkillBridge{% endblock %}
+{% block content %}
+<a class="back-link" href="/lessons">← 返回课程广场</a>
+
+<section class="detail-head">
+  <div>
+    <div class="tag-row">
+      <span class="tag cat-{{ lesson.category }}">{{ CATEGORIES[lesson.category] }}</span>
+      {% for tag in lesson.tags_list %}<span class="tag">#{{ tag }}</span>{% endfor %}
+    </div>
+    <h1>{{ lesson.title }}</h1>
+    <p class="sub">{{ lesson.author_name }} 发布 · {{ lesson.created_at|date_only }} · {{ lesson.completed_count }} 人学过</p>
+  </div>
+  <div class="detail-score">
+    {{ rating(lesson.avg_clarity) }}
+    <small>平均清晰度</small>
+  </div>
+</section>
+
+<div class="detail-grid">
+  <div class="stack">
+    <section class="panel content-panel">
+      <h2>你将学会</h2>
+      <p class="lead-line">{{ lesson.goal }}</p>
+    </section>
+
+    <section class="panel content-panel">
+      <h2>微课步骤</h2>
+      <ol class="step-list">
+        {% for step in lesson.steps_list %}
+          <li><span class="step-num">{{ loop.index }}</span><span>{{ step }}</span></li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section class="panel content-panel">
+      <div class="two-boxes">
+        <div class="mini-box">
+          <div class="eyebrow">你的任务</div>
+          <p>{{ lesson.task }}</p>
+        </div>
+        <div class="mini-box warm">
+          <div class="eyebrow">提交什么</div>
+          <p>{{ lesson.evidence }}</p>
+        </div>
+      </div>
+    </section>
+
+    {% if is_author and feedbacks %}
+      <section class="panel content-panel">
+        <div class="panel-head"><h2>最近收到的反馈</h2><span class="muted small">{{ feedbacks|length }} 条</span></div>
+        <div class="feedback-list">
+          {% for f in feedbacks %}
+            <div class="feedback-row">
+              <div class="feedback-top">
+                <strong>{{ f.learner_name }}</strong>
+                <span class="muted small">{{ f.created_at|date_only }}</span>
+              </div>
+              <div class="score-row">
+                <span>讲清楚 {{ f.clarity }}/5</span>
+                <span>能独立完成 {{ f.usability }}/5</span>
+                <span>愿意再学 {{ f.would_learn_again }}/5</span>
+              </div>
+              {% if f.comment %}<p class="muted">{{ f.comment }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="stack side-stack">
+    <section class="panel action-panel">
+      {% if is_author %}
+        <div class="eyebrow">这是你发布的微课</div>
+        <p class="muted">你可以编辑它，或者等待学习者的证据。</p>
+        <a class="btn btn-primary btn-block" href="/lessons/{{ lesson.id }}/edit">编辑微课</a>
+        {% if feedbacks %}
+          <a class="btn btn-ghost btn-block" href="/portfolio">查看我的档案</a>
+        {% endif %}
+      {% elif my_learning %}
+        <div class="eyebrow">你的学习状态</div>
+        <p class="status-line">{{ status_pill(my_learning.status) }}</p>
+        <p class="muted">开始于 {{ my_learning.started_at|date_only }}</p>
+        <a class="btn btn-primary btn-block" href="/learning/{{ my_learning.id }}">
+          {% if my_learning.status == 'started' %}继续学习{% else %}查看学习记录{% endif %}
+        </a>
+      {% else %}
+        <div class="eyebrow">准备好了吗</div>
+        <p class="muted">不用约时间。开始后，7 天内提交证据即可。</p>
+        <form method="post" action="/lessons/{{ lesson.id }}/start">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn btn-primary btn-block" type="submit">开始学习</button>
+        </form>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>作者</h2></div>
+      <div class="author-box">
+        <span class="avatar big">{{ lesson.author_name[0] }}</span>
+        <div>
+          <strong>{{ lesson.author_name }}</strong>
+          <small>这门微课的作者</small>
+        </div>
+      </div>
+      <p class="muted small">这里不展示联系方式。学习和反馈都在平台内异步完成。</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>学习方式</h2></div>
+      <ul class="plain-list">
+        <li>按步骤自己练一遍</li>
+        <li>提交截图 / 文字作为证据</li>
+        <li>作者给 3 个问题反馈</li>
+        <li>完成后进入学习档案</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

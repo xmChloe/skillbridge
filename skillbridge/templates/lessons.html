@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import lesson_card %}
+{% block title %}课程广场 · SkillBridge{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">课程广场</div>
+    <h1>今天想学点什么？</h1>
+    <p class="sub">数字技能和生活手艺放在一起。学完提交证据，作者会给你反馈。</p>
+  </div>
+  <a class="btn btn-primary" href="/lessons/new">我也发布一节</a>
+</section>
+
+<form class="filter-bar" method="get" action="/lessons">
+  <input class="search" type="search" name="q" value="{{ q }}" placeholder="搜索：挂号、红烧肉、防诈、木工……">
+  <select name="category">
+    <option value="">全部类型</option>
+    {% for key, label in CATEGORIES.items() %}
+      <option value="{{ key }}" {% if category == key %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <input class="tag-filter" type="text" name="tag" value="{{ tag }}" placeholder="标签">
+  <button class="btn btn-ghost" type="submit">筛选</button>
+  {% if q or category or tag %}<a class="clear-link" href="/lessons">清空</a>{% endif %}
+</form>
+
+<div class="result-line">
+  <span>共 {{ lessons|length }} 节微课</span>
+  {% if tag %}<span class="tag">#{{ tag }}</span>{% endif %}
+</div>
+
+{% if lessons %}
+  <div class="lesson-grid">
+    {% for lesson in lessons %}{{ lesson_card(lesson) }}{% endfor %}
+  </div>
+{% else %}
+  <div class="empty large">没有找到匹配的微课。换个关键词，或者自己发布一节。</div>
+{% endif %}
+{% endblock %}

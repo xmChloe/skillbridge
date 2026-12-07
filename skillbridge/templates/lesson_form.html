@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}编辑微课{% else %}发布微课{% endif %} · SkillBridge{% endblock %}
+{% block content %}
+<a class="back-link" href="{% if lesson %}/lessons/{{ lesson.id }}{% else %}/lessons{% endif %}">← 返回</a>
+
+<section class="page-head editor-head">
+  <div>
+    <div class="eyebrow">{% if editing %}编辑微课{% else %}发布微课{% endif %}</div>
+    <h1>{% if editing %}把微课再讲清楚一点{% else %}写一节能被学会的微课{% endif %}</h1>
+    <p class="sub">不用写教案。把目标、步骤、任务和证据写清楚，学习者就能自己练。</p>
+  </div>
+  <span class="editor-badge">3—7 步 · 图文即可</span>
+</section>
+
+<div class="editor-layout">
+  <form class="editor-main form" method="post"
+        action="{% if editing %}/lessons/{{ lesson.id }}/edit{% else %}/lessons/new{% endif %}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="action" value="save">
+
+    <section class="editor-block">
+      <div class="block-head">
+        <span class="block-num">01</span>
+        <div>
+          <h2>基本信息</h2>
+          <p>让学习者在广场里一眼知道这是什么课。</p>
+        </div>
+      </div>
+
+      <label class="field-label">微课标题
+        <input id="lesson-title" name="title" value="{{ form_data.title }}" maxlength="40"
+               placeholder="例如：微信发送实时位置：3 步学会" required>
+        <small>具体一点。不要写“手机教学”，写“微信发定位”。</small>
+      </label>
+
+      <div class="field-label">类型
+        <div class="category-picker">
+          <label class="category-option">
+            <input type="radio" name="category" value="digital" {% if form_data.category == 'digital' %}checked{% endif %}>
+            <span class="category-body">
+              <span class="category-icon">01</span>
+              <strong>数字技能</strong>
+              <small>挂号、打车、防诈、视频通话</small>
+            </span>
+          </label>
+          <label class="category-option">
+            <input type="radio" name="category" value="craft" {% if form_data.category == 'craft' %}checked{% endif %}>
+            <span class="category-body">
+              <span class="category-icon">02</span>
+              <strong>生活手艺</strong>
+              <small>红烧肉、缝纫、书法、木工</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <label class="field-label">标签
+        <input id="lesson-tags" name="tags" value="{{ form_data.tags }}" placeholder="例如：微信, 防走失, 手机基础">
+        <small>用逗号分隔，最多 8 个。点下面的常用标签可以快速添加。</small>
+      </label>
+      <div class="tag-suggest">
+        {% for tag in ['微信', '防诈', '挂号', '视频通话', '红烧肉', '缝纫', '书法', '木工'] %}
+          <button type="button" class="chip" data-tag="{{ tag }}">+ {{ tag }}</button>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="editor-block">
+      <div class="block-head">
+        <span class="block-num">02</span>
+        <div>
+          <h2>学习目标</h2>
+          <p>用“学完能做什么”来写，不写“了解/掌握”。</p>
+        </div>
+      </div>
+      <label class="field-label">学完后，学习者能独立完成什么？
+        <textarea id="lesson-goal" name="goal" rows="3"
+                  placeholder="例如：能独立给家人发送一次实时位置，并让对方确认看到。" required>{{ form_data.goal }}</textarea>
+      </label>
+      <div class="example-line">
+        <span>可观察</span> 能独立发送一次位置
+        <span>不可观察</span> 了解微信的位置功能
+      </div>
+    </section>
+
+    <section class="editor-block">
+      <div class="block-head">
+        <span class="block-num">03</span>
+        <div>
+          <h2>教学步骤</h2>
+          <p>一行一步，每一步只写一个动作。</p>
+        </div>
+        <span id="step-count" class="mini-pill">0 步</span>
+      </div>
+      <label class="field-label">步骤
+        <textarea id="lesson-steps" name="steps" rows="9"
+                  placeholder="打开和家人的聊天窗口&#10;点击输入框旁的 +&#10;选择“位置”&#10;点击“发送位置”&#10;让对方确认能看到" required>{{ form_data.steps }}</textarea>
+        <small>3—7 步最好。写完可以数一下，步骤太多就拆成两节微课。</small>
+      </label>
+    </section>
+
+    <section class="editor-block">
+      <div class="block-head">
+        <span class="block-num">04</span>
+        <div>
+          <h2>任务与证据</h2>
+          <p>学习者要做什么？交什么给你看？</p>
+        </div>
+      </div>
+      <div class="field-grid two">
+        <label class="field-label">学习者的任务
+          <textarea id="lesson-task" name="task" rows="4"
+                    placeholder="例如：给一位家人发送一次实时位置，并让对方回复“看到了”。" required>{{ form_data.task }}</textarea>
+        </label>
+        <label class="field-label">提交什么证据
+          <textarea id="lesson-evidence" name="evidence" rows="4"
+                    placeholder="例如：一张对方回复“看到了”的截图，或一句操作说明。" required>{{ form_data.evidence }}</textarea>
+        </label>
+      </div>
+    </section>
+
+    <div class="editor-actions">
+      <button class="btn btn-primary" type="submit">{% if editing %}保存修改{% else %}发布微课{% endif %}</button>
+      <a class="btn btn-ghost" href="{% if lesson %}/lessons/{{ lesson.id }}{% else %}/lessons{% endif %}">取消</a>
+      <span class="muted small">发布后，学习者会按你的步骤练习并提交证据。</span>
+    </div>
+  </form>
+
+  <aside class="editor-side">
+    <div class="preview-card">
+      <div class="eyebrow">学习者会看到</div>
+      <span id="preview-cat" class="tag {% if form_data.category == 'craft' %}cat-craft{% else %}cat-digital{% endif %}">
+        {% if form_data.category == 'craft' %}生活手艺{% else %}数字技能{% endif %}
+      </span>
+      <h3 id="preview-title">{{ form_data.title or '你的微课标题' }}</h3>
+      <p id="preview-goal">{{ form_data.goal or '一句话写清学完能做什么。' }}</p>
+      <div id="preview-tags" class="tag-row">
+        {% for tag in form_data.tags|tags %}<span class="tag">{{ tag }}</span>{% endfor %}
+      </div>
+    </div>
+
+    <div class="checklist-card">
+      <div class="eyebrow">发布前检查</div>
+      <ul class="checklist" id="publish-checklist">
+        <li data-check="title"><span></span>标题具体、可搜索</li>
+        <li data-check="goal"><span></span>目标可观察、可验证</li>
+        <li data-check="steps"><span></span>步骤 3—7 步，一行一步</li>
+        <li data-check="task"><span></span>任务说清楚要做什么</li>
+        <li data-check="evidence"><span></span>证据说清楚交什么</li>
+      </ul>
+    </div>
+
+    <div class="tip-card">
+      <div class="eyebrow">一个小建议</div>
+      <p>先写“学完能做什么”，再倒推步骤。这样写出来的微课更容易被学会，也更容易被评价。</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const title = document.getElementById('lesson-title');
+  const goal = document.getElementById('lesson-goal');
+  const tags = document.getElementById('lesson-tags');
+  const steps = document.getElementById('lesson-steps');
+  const task = document.getElementById('lesson-task');
+  const evidence = document.getElementById('lesson-evidence');
+  const previewTitle = document.getElementById('preview-title');
+  const previewGoal = document.getElementById('preview-goal');
+  const previewTags = document.getElementById('preview-tags');
+  const previewCat = document.getElementById('preview-cat');
+  const stepCount = document.getElementById('step-count');
+  const checks = document.querySelectorAll('#publish-checklist li');
+
+  function nonEmptyLines(value) {
+    return value.split('\n').map(s => s.trim()).filter(Boolean);
+  }
+
+  function renderPreview() {
+    previewTitle.textContent = title.value.trim() || '你的微课标题';
+    previewGoal.textContent = goal.value.trim() || '一句话写清学完能做什么。';
+    const tagList = tags.value.split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+    previewTags.innerHTML = tagList.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+  }
+
+  function escapeHtml(value) {
+    const div = document.createElement('div');
+    div.textContent = value;
+    return div.innerHTML;
+  }
+
+  function renderSteps() {
+    const n = nonEmptyLines(steps.value).length;
+    stepCount.textContent = n + ' 步';
+    stepCount.classList.toggle('good', n >= 3 && n <= 7);
+    stepCount.classList.toggle('warn', n > 7);
+  }
+
+  function renderChecklist() {
+    const values = {
+      title: title.value.trim().length >= 2,
+      goal: goal.value.trim().length >= 5,
+      steps: nonEmptyLines(steps.value).length >= 2,
+      task: task.value.trim().length >= 5,
+      evidence: evidence.value.trim().length >= 5,
+    };
+    checks.forEach(item => item.classList.toggle('done', values[item.dataset.check]));
+  }
+
+  function updateCategory() {
+    const value = document.querySelector('input[name="category"]:checked').value;
+    previewCat.textContent = value === 'craft' ? '生活手艺' : '数字技能';
+    previewCat.className = 'tag ' + (value === 'craft' ? 'cat-craft' : 'cat-digital');
+  }
+
+  [title, goal, tags].forEach(el => el.addEventListener('input', renderPreview));
+  [steps, task, evidence, title, goal].forEach(el => el.addEventListener('input', renderChecklist));
+  steps.addEventListener('input', renderSteps);
+  document.querySelectorAll('input[name="category"]').forEach(el => el.addEventListener('change', updateCategory));
+
+  document.querySelectorAll('.tag-suggest .chip').forEach(button => {
+    button.addEventListener('click', function () {
+      const current = tags.value.split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean);
+      if (!current.includes(button.dataset.tag)) current.push(button.dataset.tag);
+      tags.value = current.join(', ');
+      renderPreview();
+      tags.focus();
+    });
+  });
+
+  renderPreview();
+  renderSteps();
+  renderChecklist();
+  updateCategory();
+})();
+</script>
+{% endblock %}

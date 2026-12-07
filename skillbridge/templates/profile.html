@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}个人资料 · SkillBridge{% endblock %}
+{% block content %}
+<a class="back-link" href="/portfolio">← 返回学习档案</a>
+
+<section class="page-head">
+  <div>
+    <div class="eyebrow">个人资料</div>
+    <h1>让配对更容易一点</h1>
+    <p class="sub">不用填真实身份。写清楚你能教什么、想学什么，就够学习者找到你。</p>
+  </div>
+</section>
+
+<form class="panel form-panel" method="post" action="/profile">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="action" value="profile">
+
+  <div class="account-line">
+    <span class="avatar big">{{ profile.name[0] }}</span>
+    <div>
+      <strong>{{ profile.name }}</strong>
+      <small>{{ user.course_name }} · {{ user.course_code }}</small>
+    </div>
+  </div>
+
+  <label>我能教
+    <input name="teach_tags" value="{{ profile.teach_tags }}" placeholder="例如：微信, 拍照, 手机基础">
+    <small>用逗号分隔。写具体动作，不写“电脑”这种大词。</small>
+  </label>
+  <label>我想学
+    <input name="learn_tags" value="{{ profile.learn_tags }}" placeholder="例如：红烧肉, 缝纫, 书法">
+    <small>用逗号分隔。越具体，越容易在课程广场被找到。</small>
+  </label>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">保存资料</button>
+    <a class="btn btn-ghost" href="/portfolio">取消</a>
+  </div>
+</form>
+{% endblock %}

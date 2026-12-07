@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import lesson_card, badge_chip, status_pill, rating %}
+{% block title %}我的学习档案 · SkillBridge{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">我的学习档案</div>
+    <h1>{{ user.name }} 的技能桥</h1>
+    <p class="sub">{{ user.course_name }} · 教过 {{ my_lessons|length }} 节 · 学过 {{ my_learning|length }} 节</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="/lessons/new">发布微课</a>
+    <a class="btn btn-ghost" href="/profile">编辑资料</a>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat"><span class="stat-num">{{ my_lessons|length }}</span><span class="stat-label">我教过的微课</span></div>
+  <div class="stat"><span class="stat-num">{{ my_learning|length }}</span><span class="stat-label">我学过的微课</span></div>
+  <div class="stat"><span class="stat-num">{{ feedback_count }}</span><span class="stat-label">收到的反馈</span></div>
+  <div class="stat"><span class="stat-num">{% if avg_clarity %}{{ '%.1f'|format(avg_clarity) }}{% else %}—{% endif %}</span><span class="stat-label">平均清晰度</span></div>
+</section>
+
+<div class="profile-tags">
+  <div><span class="eyebrow">我能教</span>
+    <div class="tag-row">{% for tag in user.teach_tags|tags %}<span class="tag">{{ tag }}</span>{% else %}<span class="muted">还没有填写</span>{% endfor %}</div>
+  </div>
+  <div><span class="eyebrow">我想学</span>
+    <div class="tag-row">{% for tag in user.learn_tags|tags %}<span class="tag warm">{{ tag }}</span>{% else %}<span class="muted">还没有填写</span>{% endfor %}</div>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>我的徽章</h2><span class="muted small">{{ badges|length }} 枚</span></div>
+  {% if badges %}
+    <div class="badge-grid">
+      {% for badge in badges %}{{ badge_chip(badge) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">发布或完成第一门微课，就能点亮第一枚徽章。</div>
+  {% endif %}
+</section>
+
+<section class="section-block">
+  <div class="panel-head"><h2>我教过的</h2><a href="/lessons">去课程广场</a></div>
+  {% if my_lessons %}
+    <div class="lesson-grid compact">
+      {% for lesson in my_lessons %}{{ lesson_card(lesson) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="empty large">你还没有发布微课。把你最拿手的一件事拆成 3—7 步。</div>
+  {% endif %}
+</section>
+
+<section class="section-block">
+  <div class="panel-head"><h2>我学过的</h2></div>
+  {% if my_learning %}
+    <div class="list">
+      {% for item in my_learning %}
+        <a class="list-row" href="/learning/{{ item.id }}">
+          <span class="tag cat-{{ item.category }}">{{ CATEGORIES[item.category] }}</span>
+          <span class="list-main">
+            <strong>{{ item.title }}</strong>
+            <small>{{ item.teacher_name }} · {{ item.started_at|date_only }}</small>
+          </span>
+          <span class="list-side">
+            {{ status_pill(item.status) }}
+            {% if item.clarity %}<small class="muted">清晰度 {{ item.clarity }}/5</small>{% endif %}
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty large">你还没有学过微课。去课程广场挑一节。</div>
+  {% endif %}
+</section>
+{% endblock %}

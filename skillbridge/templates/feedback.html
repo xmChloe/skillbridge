@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}反馈：{{ learning.title }} · SkillBridge{% endblock %}
+{% block content %}
+<a class="back-link" href="/portfolio">← 返回学习档案</a>
+
+<section class="page-head">
+  <div>
+    <div class="eyebrow">给这份学习一个反馈</div>
+    <h1>{{ learning.learner_name }} 学完了《{{ learning.title }}》</h1>
+    <p class="sub">3 个评分 + 一句话，30 秒完成。反馈提交后，这份学习会进入双方档案。</p>
+  </div>
+</section>
+
+<div class="detail-grid">
+  <section class="panel content-panel">
+    <h2>学习者提交的证据</h2>
+    <div class="evidence-box large">
+      <p>{{ learning.evidence_text }}</p>
+    </div>
+    <div class="two-boxes">
+      <div class="mini-box">
+        <div class="eyebrow">任务</div>
+        <p>{{ learning.task }}</p>
+      </div>
+      <div class="mini-box warm">
+        <div class="eyebrow">步骤</div>
+        <ol class="step-list small">
+          {% for step in learning.steps|steps %}
+            <li><span class="step-num">{{ loop.index }}</span><span>{{ step }}</span></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <aside class="stack side-stack">
+    <form class="panel form action-panel" method="post" action="/learning/{{ learning.id }}/feedback">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="action" value="feedback">
+
+      <label>讲清楚了吗？
+        <select name="clarity">
+          {% for n in range(5, 0, -1) %}<option value="{{ n }}" {% if n == 5 %}selected{% endif %}>{{ n }} 分{% if n == 5 %} · 非常清楚{% endif %}</option>{% endfor %}
+        </select>
+      </label>
+      <label>能独立完成吗？
+        <select name="usability">
+          {% for n in range(5, 0, -1) %}<option value="{{ n }}" {% if n == 4 %}selected{% endif %}>{{ n }} 分{% if n == 5 %} · 完全能独立完成{% endif %}</option>{% endfor %}
+        </select>
+      </label>
+      <label>愿意再学吗？
+        <select name="would_learn_again">
+          {% for n in range(5, 0, -1) %}<option value="{{ n }}" {% if n == 5 %}selected{% endif %}>{{ n }} 分{% if n == 5 %} · 非常愿意{% endif %}</option>{% endfor %}
+        </select>
+      </label>
+      <label>一句话反馈
+        <textarea name="comment" rows="4" placeholder="例如：步骤很清楚，下一次可以试试少放一点糖。"></textarea>
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">提交反馈</button>
+    </form>
+
+    <section class="panel">
+      <div class="panel-head"><h2>反馈之后</h2></div>
+      <ul class="plain-list">
+        <li>这份学习变成“已完成”</li>
+        <li>学习者获得“学有所成”徽章</li>
+        <li>你获得一次教学反馈记录</li>
+        <li>双方都可以在档案里看到结果</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}

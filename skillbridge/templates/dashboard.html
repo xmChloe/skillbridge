@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "_macros.html" import lesson_card, badge_chip, status_pill %}
+{% block title %}我的工作台 · SkillBridge{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <div class="eyebrow">我的工作台</div>
+    <h1>你好，{{ user.name }}</h1>
+    <p class="sub">{{ user.course_name }} · 课程码 {{ user.course_code }}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="/lessons/new">发布微课</a>
+    <a class="btn btn-ghost" href="/lessons">逛课程广场</a>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat"><span class="stat-num">{{ stats.published }}</span><span class="stat-label">我发布的微课</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.learned }}</span><span class="stat-label">我完成的微课</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.received }}</span><span class="stat-label">我收到的反馈</span></div>
+  <div class="stat"><span class="stat-num">{{ stats.badges }}</span><span class="stat-label">我的徽章</span></div>
+</section>
+
+<div class="dash-grid">
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>继续学习</h2>
+        <a href="/portfolio">全部记录</a>
+      </div>
+      {% if continuing %}
+        <div class="list">
+          {% for item in continuing %}
+            <a class="list-row" href="/learning/{{ item.id }}">
+              <span class="tag cat-{{ item.category }}">{{ CATEGORIES[item.category] }}</span>
+              <span class="list-main">
+                <strong>{{ item.title }}</strong>
+                <small>开始于 {{ item.started_at|date_only }}</small>
+              </span>
+              {{ status_pill(item.status) }}
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">还没有进行中的学习。去课程广场挑一节吧。</div>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>推荐微课</h2>
+        <a href="/lessons">更多</a>
+      </div>
+      {% if recommended %}
+        <div class="lesson-grid compact">
+          {% for lesson in recommended %}{{ lesson_card(lesson) }}{% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">暂时没有推荐。可以自己先发布一节。</div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>待我反馈</h2>
+        <span class="muted small">{{ pending|length }} 份</span>
+      </div>
+      {% if pending %}
+        <div class="list">
+          {% for item in pending %}
+            <a class="list-row" href="/learning/{{ item.id }}/feedback">
+              <span class="avatar">{{ item.learner_name[0] }}</span>
+              <span class="list-main">
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.learner_name }} · {{ item.submitted_at|date_only }}</small>
+              </span>
+              <span class="arrow">→</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">没有待反馈的学习。等有人学完你的微课，会出现在这里。</div>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>我的微课</h2>
+        <a href="/portfolio">查看全部</a>
+      </div>
+      {% if my_lessons %}
+        <div class="list">
+          {% for lesson in my_lessons %}
+            <a class="list-row" href="/lessons/{{ lesson.id }}">
+              <span class="tag cat-{{ lesson.category }}">{{ CATEGORIES[lesson.category] }}</span>
+              <span class="list-main">
+                <strong>{{ lesson.title }}</strong>
+                <small>{{ lesson.completed_count }} 人学过 · {{ lesson.created_at|date_only }}</small>
+              </span>
+              <span class="arrow">→</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">你还没有发布微课。把你最拿手的一件事拆成 3—7 步。</div>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>我的徽章</h2></div>
+      {% if badges %}
+        <div class="badge-grid">
+          {% for badge in badges %}{{ badge_chip(badge) }}{% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">发布或完成第一门微课，就能点亮第一枚徽章。</div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<section class="how-strip">
+  <div><span>01</span><strong>发布</strong><small>把一件事拆成 3—7 步，写清任务和证据。</small></div>
+  <div><span>02</span><strong>互学</strong><small>在课程广场挑一节别人的微课，异步完成。</small></div>
+  <div><span>03</span><strong>反馈</strong><small>提交证据，作者给出 3 个问题反馈，学习完成。</small></div>
+</section>
+{% endblock %}
