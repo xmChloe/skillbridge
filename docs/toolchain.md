@@ -6,7 +6,7 @@
 
 | 环节 | 工具 | 本仓库中的证据 |
 |---|---|---|
-| 需求 / 任务 | GitHub Issues + Projects | [Issues 1—6](https://github.com/xmChloe/skillbridge/issues)，全部带 Given-When-Then |
+| 需求 / 任务 | GitHub Issues + status 标签 | [Issues 1—6](https://github.com/xmChloe/skillbridge/issues)，全部带 Given-When-Then |
 | 开发环境 | VS Code + Git + GitHub | [`.vscode/settings.json`](../.vscode/settings.json)、[`.vscode/extensions.json`](../.vscode/extensions.json) |
 | AI 编程助手 | DeepSeek Harness（AI coding agent） | [`prompt_contract.md`](../prompt_contract.md)、[`.cursorrules`](../.cursorrules) |
 | 后端 | Python 3.8+ / stdlib `wsgiref` / SQLite / Jinja2 | [`skillbridge/`](../skillbridge/) |
