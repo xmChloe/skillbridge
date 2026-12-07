@@ -29,7 +29,7 @@ SkillBridge 是一个**课程码封闭、纯在线、异步**的代际微课互�
 
 | 环节 | 工具 | 在本项目中的用途 |
 |---|---|---|
-| 需求 / 任务 | GitHub Issues + Projects | 6 个用户故事与 Given-When-Then 验收标准 |
+| 需求 / 任务 | GitHub Issues + status 标签 | 6 个用户故事与 Given-When-Then 验收标准 |
 | 开发环境 | VS Code + Git + GitHub | 本地编辑、分支、提交、PR |
 | AI 编程助手 | DeepSeek Harness（AI coding agent） | 需求拆解、代码草稿、测试草稿、文档初稿 |
 | 全局规范 | [`prompt_contract.md`](prompt_contract.md) + [`.cursorrules`](.cursorrules) | 技术约束、AI 行为边界、Definition of Done |
