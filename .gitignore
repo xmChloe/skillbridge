@@ -14,3 +14,5 @@ build/
 *.log
 assets/
 build_package.py
+.github_token
+github_token.txt
