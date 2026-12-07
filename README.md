@@ -97,6 +97,7 @@ CI 配置在 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)，在 Python
 ## GitHub 记录
 
 - [Issues](https://github.com/xmChloe/skillbridge/issues)：6 个功能 Issue，含 Given-When-Then
+- [Projects](https://github.com/users/xmChloe/projects/1)：6 个 Issue 的看板
 - [Pull Requests](https://github.com/xmChloe/skillbridge/pulls)：特性分支 + PR 合并记录
 - [Actions](https://github.com/xmChloe/skillbridge/actions)：Python 3.8 / 3.12 CI 绿灯
 
