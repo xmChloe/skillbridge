@@ -1,0 +1,12 @@
+# SkillBridge AI rules
+
+1. Read `prompt_contract.md` before editing anything.
+2. Target Python 3.8. Never use 3.9+ APIs such as `Path.is_relative_to` or `str.removeprefix`.
+3. Keep the stack: stdlib `wsgiref` + `sqlite3` + Jinja2. Do not add Flask/Django/FastAPI.
+4. Keep one role. Do not add admin, matching, offline meetings, time currency, chat, payment, or location.
+5. Make the smallest diff that satisfies one acceptance criterion. Do not refactor unrelated code.
+6. Every behavior change needs a test in `tests/`; run `python -m pytest -q` before saying it is done.
+7. Never print or commit passwords, session tokens, database files, or personal data.
+8. If a requirement is ambiguous, stop and ask; do not guess.
+9. Commit messages must use Conventional Commits (`feat:`, `fix:`, `test:`, `ci:`, `docs:`).
+10. In PR descriptions, state the AI contribution ratio and the human review points.
