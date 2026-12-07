@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.edge-*/
+.dsh-office-*/
+.acl-recovery/
+skillbridge/data/*.db
+dist*/
+build/
+*.zip
+*.pptx
+*.pdf
+*.docx
+*.log
+assets/
+build_package.py
