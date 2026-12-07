@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}加入课程 · SkillBridge 技能桥{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <section class="auth-brand">
+    <div class="eyebrow light">技能桥 · 微课互学</div>
+    <h1>一个人也能<br>教，也能学。</h1>
+    <p>这里不区分“老师”和“学生”。你发布一节微课，就是老师；你学别人的微课，就是学生。</p>
+    <div class="auth-points">
+      <div><span>教</span> 数字技能：挂号、打车、防诈、视频通话</div>
+      <div><span>学</span> 生活手艺：红烧肉、缝纫、书法、木工</div>
+      <div><span>换</span> 不记时间币，用“完成 + 反馈”完成交换</div>
+    </div>
+  </section>
+
+  <section class="auth-card">
+    <div class="eyebrow">加入课程</div>
+    <h2>创建你的账号</h2>
+    <form method="post" action="/register" class="form">
+      <input type="hidden" name="action" value="register">
+      <label>课程码
+        <input name="course_code" value="{{ form_data.get('course_code', 'BRIDGE2026') }}" required>
+      </label>
+      <div class="form-row">
+        <label>姓名
+          <input name="name" value="{{ form_data.get('name', '') }}" placeholder="2—20 个字" required>
+        </label>
+        <label>密码
+          <input type="password" name="password" placeholder="至少 6 位" required>
+        </label>
+      </div>
+      <label>确认密码
+        <input type="password" name="confirm" required>
+      </label>
+      <label>我能教
+        <input name="teach_tags" value="{{ form_data.get('teach_tags', '') }}" placeholder="例如：微信, 拍照, 手机基础">
+      </label>
+      <label>我想学
+        <input name="learn_tags" value="{{ form_data.get('learn_tags', '') }}" placeholder="例如：红烧肉, 缝纫">
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">加入课程</button>
+    </form>
+    <p class="auth-alt">已经有账号？<a href="/login">直接登录</a></p>
+    <div class="demo-note">
+      标签用逗号分隔；课程码由老师提供。演示课程码：<b>BRIDGE2026</b>
+    </div>
+  </section>
+</div>
+{% endblock %}

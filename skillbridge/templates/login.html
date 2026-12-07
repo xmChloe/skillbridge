@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}登录 · SkillBridge 技能桥{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <section class="auth-brand">
+    <div class="eyebrow light">技能桥 · 微课互学</div>
+    <h1>你教我一项技能，<br>我教你一门手艺。</h1>
+    <p>不用约时间，不用见面。发布一节微课，学一节别人的微课，7 天内完成。</p>
+    <div class="auth-points">
+      <div><span>01</span> 发布一节 3—7 步的微课</div>
+      <div><span>02</span> 学一节别人的微课</div>
+      <div><span>03</span> 提交证据，收到反馈</div>
+    </div>
+  </section>
+
+  <section class="auth-card">
+    <div class="eyebrow">欢迎回来</div>
+    <h2>登录课程</h2>
+    <form method="post" action="/login" class="form">
+      <input type="hidden" name="action" value="login">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <label>课程码
+        <input name="course_code" value="{{ form_data.get('course_code', 'BRIDGE2026') }}" autocomplete="organization" required>
+      </label>
+      <label>姓名
+        <input name="name" value="{{ form_data.get('name', '') }}" placeholder="例如：小李" autocomplete="username" required>
+      </label>
+      <label>密码
+        <input type="password" name="password" placeholder="至少 6 位" autocomplete="current-password" required>
+      </label>
+      <button class="btn btn-primary btn-block" type="submit">进入课程</button>
+    </form>
+    <p class="auth-alt">还没有账号？<a href="/register">用课程码加入</a></p>
+    <div class="demo-note">
+      演示：课程码 <b>BRIDGE2026</b> · 账号 <b>小李</b> / <b>123456</b>
+    </div>
+  </section>
+</div>
+{% endblock %}
