@@ -140,13 +140,183 @@ reset_db.py               # 重置演示数据
 | 作业要求 | 本项目对应 |
 |---|---|
 | 任务 1：工作流图 | [`docs/workflow.png`](docs/workflow.png)，5 阶段 + 5 个人工 Gate |
-| 任务 2：工具链 | GitHub Issues/Projects、VS Code + Git + GitHub、DeepSeek Harness、PyTest、GitHub Actions |
+| 任务 2：工具链 | GitHub Issues + status 标签、VS Code + Git + GitHub、DeepSeek Harness、PyTest、GitHub Actions |
 | 任务 3：需求契约 | [`prompt_contract.md`](prompt_contract.md) 中的 Given-When-Then |
 | 任务 3：规范提交 | 5+ Conventional Commits，见 `git log --oneline` |
 | 任务 3：分支与 PR | `feat/quality-gate` → PR → `main` |
-| 任务 3：自动化测试 | `tests/test_auth.py`、`tests/test_helpers.py`、`tests/test_db.py`，CI 双版本 |
+| 任务 3：自动化测试 | `tests/test_auth.py`、`tests/test_helpers.py`、`tests/test_db.py`、`tests/test_routes.py`，CI 双版本 |
 | 任务 4：反思报告 | [`docs/Reflection.md`](docs/Reflection.md)，含真实翻车案例 |
 
 ## 明确不做
 
 开放注册、管理员后台、自动配对、时间币、支付、聊天、地图、线下预约、实名认证、保险。这些会把课程作业拖成一个人做不完的创业方案，也会削弱“课程码封闭 + 异步”的可行性。
+
+---
+
+# 工作台与工作区总览
+
+> 这一节是本地工程的“全景说明”：上半部分讲用户看到的“我的工作台”，下半部分讲 `D:\skillBridge` 里的全部内容。
+
+## 一、工作台（登录后的 `/` 页面）
+
+工作台是学员登录后的主入口。只有一个角色：**学员**；同一个人既能发布微课，也能学别人的微课。
+
+### 页面结构
+
+**顶部**
+
+- `我的工作台`
+- `你好，{姓名}`
+- 当前课程名 + 课程码
+- 按钮：`发布微课` → `/lessons/new`；`逛课程广场` → `/lessons`
+
+**四个统计卡片**
+
+| 卡片 | 含义 |
+|---|---|
+| 我发布的微课 | 我作为作者发布的微课数 |
+| 我完成的微课 | 我学完并收到反馈的微课数 |
+| 我收到的反馈 | 别人学我的微课后给出的反馈数 |
+| 我的徽章 | 我获得的徽章数 |
+
+**左侧**
+
+- **继续学习**：进行中的学习记录，点进 `/learning/{id}`；右上角“全部记录”到学习档案。
+- **推荐微课**：课程广场里的微课卡片；“更多”到课程广场。
+
+**右侧**
+
+- **待我反馈**：别人提交证据、等我反馈的学习记录；点进 `/learning/{id}/feedback`，右上角显示待反馈份数。
+- **我的微课**：我发布的微课，显示类型、标题、多少条学习记录、发布时间。
+- **我的徽章**：已获得徽章，如“初次开课”“学有所成”“教学相长”。
+
+**底部**
+
+```text
+01 发布：把一件事拆成 3—7 步，写清任务和证据。
+02 互学：在课程广场挑一节别人的微课，异步完成。
+03 反馈：提交证据，作者给出 3 个问题反馈，学习完成。
+```
+
+### 工作台背后的数据
+
+来自 SQLite 的 7 张表：
+
+```text
+courses / users / sessions / lessons / learning_records / feedbacks / badges
+```
+
+学习状态：
+
+```text
+started → submitted → completed
+```
+
+### 当前演示数据
+
+重置数据库后，`小李` 登录可以看到：
+
+- 我发布的微课：1
+- 我完成的微课：1
+- 我收到的反馈：1
+- 我的徽章：3
+- 继续学习：木工入门
+- 待我反馈：1 份
+- 推荐微课：手机挂号
+- 我的微课：微信发送实时位置
+
+## 二、工作区（`D:\skillBridge`）
+
+### 源码 `skillbridge\`
+
+```text
+app.py          WSGI 路由、页面处理、登录态、静态文件
+auth.py         PBKDF2 密码哈希、Session、CSRF、Cookie
+db.py           SQLite 连接、建表、演示数据、徽章规则
+schema.sql      7 张表结构
+static/         logo.png、style.css
+templates/      13 个 Jinja2 模板
+data/           skillbridge.db（自动生成）
+```
+
+### 测试 `tests\`
+
+| 文件 | 覆盖内容 |
+|---|---|
+| `test_auth.py` | 密码哈希、畸形哈希、Session token、开放重定向 |
+| `test_helpers.py` | 标签归一化、整数解析、HTTP 状态短语 |
+| `test_db.py` | 演示数据、徽章幂等 |
+| `test_routes.py` | 登录跳转、开始学习、提交证据、作者反馈、CSRF 拒绝 |
+| `smoke_test.py` | 15 步 HTTP 冒烟测试 |
+
+当前结果：**15 passed，覆盖率 62%，CI 门槛 60%**。
+
+### 文档 `docs\`
+
+- `Reflection.md`：反思报告，约 1335 个中文字
+- `toolchain.md`：工具链配置和证据
+- `workflow.png` / `workflow-slide.png`：工作流图
+- `workflow.mmd`：Mermaid 源文件
+- `screenshot-dashboard.png`：工作台截图
+- `actions-success.png` / `actions-success-crop.png`：Actions 绿灯截图
+- `issues\01-auth.md` ～ `06-portfolio.md`：6 个 Issue 正文底稿
+
+### 工程配置
+
+| 文件 | 作用 |
+|---|---|
+| `prompt_contract.md` | AI 协作契约：Given-When-Then、Python 3.8 约束、Definition of Done |
+| `.cursorrules` | AI 行为边界短规则 |
+| `pyproject.toml` | pytest 路径、pythonpath、覆盖率 60% 门槛 |
+| `requirements.txt` | Jinja2 |
+| `requirements-dev.txt` | pytest、pytest-cov、requests |
+| `.github/workflows/ci.yml` | Python 3.8 / 3.12 双版本 CI |
+| `.vscode/settings.json` | pytest 发现、UTF-8、格式化 |
+| `.vscode/extensions.json` | Python / Pylance / GitHub PR 扩展 |
+| `run.py` / `reset_db.py` | 启动 / 重置演示数据 |
+| `build_package.py` | 生成源码 ZIP |
+| `LICENSE` | MIT |
+
+### 构建脚本 `build\`
+
+- `build_final_pptx.py`：生成最终 10 页 PPT
+- `build_final_script.py`：生成最终 8 分钟讲稿
+- `deck_helpers.py`：PPT 共用样式
+- `make_workflow.py`：生成工作流图
+- `package_windows.py`：打包 Windows 便携版 ZIP
+- `SkillBridge.spec`：PyInstaller 配置
+- `build_env_pptx.py` / `build_env_script.py`：旧环境汇报生成脚本
+
+### 最终交付物
+
+| 文件 | 用途 |
+|---|---|
+| `SkillBridge_Windows软件包_最终版.zip` | Windows 便携版，解压双击 `SkillBridge.exe` |
+| `dist_onedir\SkillBridge\` | 可直接运行的软件文件夹 |
+| `SkillBridge_微课互学系统_源码.zip` | 完整源码、测试、文档、CI 配置 |
+| `SkillBridge_课程大作业汇报.pptx` | 最终 10 页汇报 PPT |
+| `SkillBridge_课程大作业汇报.pdf` | 可直接放映的 PDF |
+| `SkillBridge_课程大作业汇报_讲稿.docx` | 8 分钟逐页讲稿 |
+| `SkillBridge_课程大作业汇报_讲稿.pdf` | 讲稿 PDF 版 |
+
+旧的环境汇报 PPT 已删除，避免拿错文件。
+
+## 三、Git / GitHub 状态
+
+- 远端：<https://github.com/xmChloe/skillbridge>
+- 主分支：`main`
+- 已合并 PR：
+  - PR #7：核心单元测试 + AI 工作流文档
+  - PR #8：路由测试 + 覆盖率门禁 + 工具链文档
+- Issues #1—#6 已关闭，带 `status:done` 标签
+- GitHub Actions：Python 3.8 / 3.12 双版本通过
+- 线上仓库包含 `README.md`、`prompt_contract.md`、`docs/`、`tests/`、`.github/`
+
+## 四、当前状态
+
+- 演示课程码：`BRIDGE2026`
+- 演示账号：`小李` / `123456`
+- 其他账号：`王阿姨`、`陈伯`、`林琳`
+- 数据文件：`skillbridge\data\skillbridge.db`
+- 本地工作区用于继续编辑；GitHub `main` 是最终线上版本
+- `.acl-recovery` 是 DSH 的隐藏恢复目录，不是项目内容
