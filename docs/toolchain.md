@@ -55,7 +55,7 @@ python -m pytest -q
 
 ```text
 20 passed
-TOTAL 73%
+TOTAL 68%
 ```
 
 覆盖的核心路径：
@@ -99,5 +99,5 @@ python run.py
 ## 8. 已知限制
 
 - 单人项目，PR 没有第二人 review；人工 Gate 由提交者自己执行。
-- 覆盖率 73%，主要缺口在应用启动、静态文件服务和部分页面的异常分支。
+- 覆盖率 68%，主要缺口在应用启动、静态文件服务和部分页面的异常分支。
 - GitHub Actions 的 Node 20 弃用提示是平台级 warning，不影响测试结果。
