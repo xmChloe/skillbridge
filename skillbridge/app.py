@@ -316,9 +316,9 @@ def page_lessons(conn, ctx, form, query):
         sql += " AND l.category = ?"
         params.append(category)
     if q:
-        sql += " AND (l.title LIKE ? OR l.goal LIKE ? OR l.tags LIKE ?)"
+        sql += " AND (l.title LIKE ? OR l.goal LIKE ? OR l.tags LIKE ? OR u.name LIKE ?)"
         like = f"%{q}%"
-        params.extend([like, like, like])
+        params.extend([like, like, like, like])
     if tag:
         sql += " AND l.tags LIKE ?"
         params.append(f"%{tag}%")
@@ -392,6 +392,8 @@ def page_lesson_form(conn, ctx, form, query, lesson_id: int | None = None):
             return render("error.html", ctx, status=403, message="只能编辑自己发布的微课。")
 
     if form and form.get("action") == "save":
+        if not csrf_ok(ctx, form):
+            return render("error.html", ctx, status=400, message="页面已过期，请刷新后重试。")
         data = {
             "title": form.get("title", "").strip(),
             "category": form.get("category", "digital"),
@@ -408,8 +410,9 @@ def page_lesson_form(conn, ctx, form, query, lesson_id: int | None = None):
             errors.append("请选择微课类型。")
         if len(data["goal"]) < 5:
             errors.append("学习目标再具体一点。")
-        if len(data["steps"]) < 10:
-            errors.append("步骤至少写 2 行。")
+        step_lines = [line.strip() for line in data["steps"].splitlines() if line.strip()]
+        if not 3 <= len(step_lines) <= 7:
+            errors.append("步骤请写 3—7 行，每行一步。")
         if len(data["task"]) < 5:
             errors.append("请写一个学习者要完成的任务。")
         if len(data["evidence"]) < 5:
@@ -596,8 +599,6 @@ def page_feedback(conn, ctx, form, query, learning_id: int):
     existing = conn.execute(
         "SELECT id FROM feedbacks WHERE learning_id = ?", (learning_id,)
     ).fetchone()
-    if existing:
-        return redirect(f"/learning/{learning_id}?msg=" + quote("这份学习已经反馈过了。"))
 
     if form and form.get("action") == "feedback":
         if not csrf_ok(ctx, form):
@@ -608,15 +609,23 @@ def page_feedback(conn, ctx, form, query, learning_id: int):
         if not all(1 <= value <= 5 for value in (clarity, usability, again)):
             ctx["error"] = "三项评分都要在 1—5 之间。"
         else:
-            conn.execute(
-                """INSERT INTO feedbacks
-                   (learning_id, teacher_id, clarity, usability, would_learn_again, comment)
-                   VALUES (?, ?, ?, ?, ?, ?)""",
-                (
-                    learning_id, user["id"], clarity, usability, again,
-                    form.get("comment", "").strip()[:500],
-                ),
+            values = (
+                clarity, usability, again, form.get("comment", "").strip()[:500],
             )
+            if existing:
+                conn.execute(
+                    """UPDATE feedbacks
+                       SET clarity = ?, usability = ?, would_learn_again = ?, comment = ?
+                       WHERE id = ?""",
+                    values + (existing["id"],),
+                )
+            else:
+                conn.execute(
+                    """INSERT INTO feedbacks
+                       (learning_id, teacher_id, clarity, usability, would_learn_again, comment)
+                       VALUES (?, ?, ?, ?, ?, ?)""",
+                    (learning_id, user["id"]) + values,
+                )
             conn.execute(
                 """UPDATE learning_records
                    SET status = 'completed', completed_at = ?
@@ -627,7 +636,7 @@ def page_feedback(conn, ctx, form, query, learning_id: int):
             db.award_badges(conn, user["id"])
             return redirect("/portfolio?msg=" + quote("反馈已提交。"))
 
-    return render("feedback.html", ctx, learning=learning)
+    return render("feedback.html", ctx, learning=learning, existing=bool(existing))
 
 
 def page_portfolio(conn, ctx, form, query):
@@ -760,8 +769,7 @@ def page_register(conn, ctx, form, query):
             except Exception:
                 ctx["error"] = "这个课程里已经有同名用户，换一个名字试试。"
             else:
-                token, _ = auth.create_session(conn, cur.lastrowid)
-                return redirect("/", [("Set-Cookie", auth.cookie_header(token))])
+                return redirect("/login?msg=" + quote("账号已创建，请登录。"))
 
     return render("register.html", ctx, form_data=form)
 
@@ -909,13 +917,93 @@ def open_app_window(url: str):
         return None
 
 
+def _port_in_use(host: str, port: int) -> bool:
+    """Return True if something is already listening on host:port."""
+    import socket
+
+    probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    probe.settimeout(0.4)
+    try:
+        return probe.connect_ex((host, port)) == 0
+    finally:
+        probe.close()
+
+
+def _open_browser(url: str) -> None:
+    """Open url in a real browser window, reliable from a frozen PyInstaller exe.
+
+    webbrowser.open() silently does nothing when the exe is launched by
+    double-clicking in Explorer on some Windows setups. os.startfile() goes
+    straight to ShellExecute and is the dependable path here.
+    """
+    startfile = getattr(os, "startfile", None)
+    if startfile is not None:
+        try:
+            startfile(url)
+            if sys.stdout:
+                print("browser opened via os.startfile")
+            return
+        except Exception as exc:
+            if sys.stdout:
+                print(f"os.startfile failed: {exc!r}")
+
+    # Last-resort fallback: launch a known browser in a normal window.
+    # (Edge's --app mode renders blank on this machine, so never use --app.)
+    for env_name in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"):
+        base = os.environ.get(env_name)
+        if not base:
+            continue
+        for rel in (
+            ("Microsoft", "Edge", "Application", "msedge.exe"),
+            ("Google", "Chrome", "Application", "chrome.exe"),
+        ):
+            exe = Path(base).joinpath(*rel)
+            if exe.exists():
+                try:
+                    subprocess.Popen([str(exe), url])
+                    if sys.stdout:
+                        print(f"browser opened via {exe.name}")
+                    return
+                except Exception as exc:
+                    if sys.stdout:
+                        print(f"browser launch failed: {exc!r}")
+
+    try:
+        webbrowser.open(url)
+        if sys.stdout:
+            print("browser opened via webbrowser fallback")
+    except Exception as exc:
+        if sys.stdout:
+            print(f"webbrowser fallback failed: {exc!r}")
+
+
 def main():
-    db.init_db()
     host, port = "127.0.0.1", 8000
     url = f"http://{host}:{port}"
+
+    # A second double-click must not crash on "address already in use".
+    # If a SkillBridge instance is already serving, just open the browser.
+    if _port_in_use(host, port):
+        if sys.stdout:
+            print("=" * 56)
+            print("  SkillBridge 已在运行，正在为你打开浏览器...")
+            print(f"  如果浏览器没有弹出，请手动访问：{url}")
+            print("=" * 56)
+            sys.stdout.flush()
+        _open_browser(url)
+        time.sleep(3)
+        return
+
+    db.init_db()
     if sys.stdout:
-        print(f"SkillBridge running at {url}")
-        print("演示课程码：BRIDGE2026    演示账号：小李 / 123456")
+        print("=" * 56)
+        print("  SkillBridge 微课互学系统 · 启动成功")
+        print("=" * 56)
+        print(f"  浏览器地址：{url}")
+        print("  演示课程码：BRIDGE2026    演示账号：小李 / 123456")
+        print("  界面在浏览器中显示；关闭本窗口即可退出程序。")
+        print("=" * 56)
+        sys.stdout.flush()
 
     server = make_server(
         host,
@@ -927,24 +1015,16 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     time.sleep(0.35)
 
-    if getattr(sys, "frozen", False):
-        window_proc = open_app_window(url)
-        if window_proc is None:
-            webbrowser.open(url)
-            try:
-                while True:
-                    time.sleep(1)
-            except KeyboardInterrupt:
-                pass
-        else:
-            # Closing the app window ends the local server too.
-            window_proc.wait()
-    else:
-        try:
-            while True:
-                time.sleep(1)
-        except KeyboardInterrupt:
-            pass
+    # Open the system default browser. Edge's --app window renders blank on
+    # some Windows setups, so the default browser is the reliable choice.
+    _open_browser(url)
+
+    # Keep the local server alive until the user closes the window / Ctrl+C.
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        pass
 
     server.shutdown()
     server.server_close()
