@@ -5,7 +5,7 @@
 [![CI](https://github.com/xmChloe/skillbridge/actions/workflows/ci.yml/badge.svg)](https://github.com/xmChloe/skillbridge/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.8%20%7C%203.12-6e514a)](https://www.python.org/)
 [![Tests](https://img.shields.io/badge/tests-pytest-6e514a)](tests/)
-[![Coverage](https://img.shields.io/badge/coverage-62%25-6e514a)](docs/toolchain.md)
+[![Coverage](https://img.shields.io/badge/coverage-68%25-6e514a)](docs/toolchain.md)
 
 SkillBridge 是一个**课程码封闭、纯在线、异步**的代际微课互学 Web 应用：学员可以发布一节微课，也可以学别人的微课；学完提交证据，作者给 3 个反馈，系统记录学习档案和徽章。
 
@@ -34,7 +34,7 @@ SkillBridge 是一个**课程码封闭、纯在线、异步**的代际微课互�
 | AI 编程助手 | DeepSeek Harness（AI coding agent） | 需求拆解、代码草稿、测试草稿、文档初稿 |
 | 全局规范 | [`prompt_contract.md`](prompt_contract.md) + [`.cursorrules`](.cursorrules) | 技术约束、AI 行为边界、Definition of Done |
 | 后端 | Python 3.8+、标准库 `wsgiref`、`sqlite3`、Jinja2 | 不引入 Flask/Django |
-| 测试 | PyTest + pytest-cov | 15 个测试；覆盖率 62%，CI 门槛 60% |
+| 测试 | PyTest + pytest-cov | 20 个测试；覆盖率 68%，CI 门槛 60% |
 | CI | GitHub Actions | Python 3.8 / 3.12 双版本跑 `pytest` + coverage |
 
 工具链的具体配置、VS Code 设置和 Actions 截图见 [`docs/toolchain.md`](docs/toolchain.md)。
@@ -60,7 +60,7 @@ SkillBridge 是一个**课程码封闭、纯在线、异步**的代际微课互�
 
 ### Windows（无需 Python）
 
-解压 `SkillBridge_Windows软件包_最终版.zip`，双击 `SkillBridge.exe`。软件会打开独立应用窗口，数据保存在同目录 `data/`。
+解压 `SkillBridge_Windows软件包_最终版.zip`，在文件夹里双击 `SkillBridge.exe`。会弹出一个黑色提示窗口显示地址与账号，同时自动打开系统默认浏览器显示登录页；数据保存在同目录 `data/`。若浏览器未自动弹出，手动访问 <http://127.0.0.1:8000>。关闭黑色窗口即可退出。
 
 - 课程码：`BRIDGE2026`
 - 演示账号：`小李` / `123456`
@@ -82,12 +82,12 @@ python -m pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest -q
 ```
 
-当前 15 个测试，覆盖率 62%，CI 门槛 60%：
+当前 20 个测试，覆盖率 68%，CI 门槛 60%：
 
 - `tests/test_auth.py`：密码哈希、畸形哈希、Session token、`safe_next` 开放重定向
 - `tests/test_helpers.py`：标签归一化、整数解析、HTTP 状态短语
 - `tests/test_db.py`：演示数据初始化、徽章规则幂等
-- `tests/test_routes.py`：未登录跳转、登录、开始学习、提交证据、作者反馈、CSRF 拒绝
+- `tests/test_routes.py`：未登录跳转、登录、开始学习、提交证据、作者反馈、CSRF 拒绝、发布表单 CSRF 与步骤边界、反馈幂等、作者搜索、注册跳转
 
 手工集成测试（需要先启动服务）：
 
@@ -137,15 +137,15 @@ reset_db.py               # 重置演示数据
 
 ## 与作业要求的对应
 
-| 作业要求 | 本项目对应 |
-|---|---|
-| 任务 1：工作流图 | [`docs/workflow.png`](docs/workflow.png)，5 阶段 + 5 个人工 Gate |
-| 任务 2：工具链 | GitHub Issues + status 标签、VS Code + Git + GitHub、DeepSeek Harness、PyTest、GitHub Actions |
-| 任务 3：需求契约 | [`prompt_contract.md`](prompt_contract.md) 中的 Given-When-Then |
-| 任务 3：规范提交 | 5+ Conventional Commits，见 `git log --oneline` |
-| 任务 3：分支与 PR | `feat/quality-gate` → PR → `main` |
-| 任务 3：自动化测试 | `tests/test_auth.py`、`tests/test_helpers.py`、`tests/test_db.py`、`tests/test_routes.py`，CI 双版本 |
-| 任务 4：反思报告 | [`docs/Reflection.md`](docs/Reflection.md)，含真实翻车案例 |
+| 作业要求 | 权重 | 本项目证据 |
+|---|---|---|
+| 任务 1：工作流图 | 20% | [`docs/workflow.png`](docs/workflow.png) / [`workflow.mmd`](docs/workflow.mmd)：5 阶段 + 5 个人工 Gate，明确每阶段 AI 与人的分工 |
+| 任务 2：工具链与环境 | 30% | GitHub Issues + `status:done` 标签看板、`.vscode/` + Git + GitHub、DeepSeek Harness、PyTest + pytest-cov、GitHub Actions 双版本；全局规范见 `prompt_contract.md` 与 `.cursorrules` |
+| 任务 3：微型项目 | 30% | [`prompt_contract.md`](prompt_contract.md) 的 6 组 Given-When-Then；5+ Conventional Commits；特性分支 → PR #7 / #8 / #9 → `main`；20 个测试、覆盖率 68% |
+| 任务 4：反思报告 | 20% | [`docs/Reflection.md`](docs/Reflection.md)：约 1335 字，回答提效、翻车、角色认知三问，含 `Path.is_relative_to` 真实案例 |
+
+2026-12-16 补充完善：发布/编辑 POST 补上 CSRF 校验；步骤改为严格 3—7 行；重复反馈改为更新原记录；课程广场支持按作者搜索；注册成功后按契约跳转登录页。对应新增 5 个路由测试，测试总数从 15 增至 20，覆盖率从 62% 升至 73%（后续加入便携版启动逻辑后为 68%，仍高于 60% 门槛）。
+2026-12-21 / 12-27 便携版修复：放弃会白屏的 Edge `--app` 窗口，改用 `os.startfile` 打开系统默认浏览器；改为可见控制台窗口并同步输出启动提示与日志，加入端口占用检测，双击即有明确反馈。
 
 ## 明确不做
 
@@ -246,10 +246,10 @@ data/           skillbridge.db（自动生成）
 | `test_auth.py` | 密码哈希、畸形哈希、Session token、开放重定向 |
 | `test_helpers.py` | 标签归一化、整数解析、HTTP 状态短语 |
 | `test_db.py` | 演示数据、徽章幂等 |
-| `test_routes.py` | 登录跳转、开始学习、提交证据、作者反馈、CSRF 拒绝 |
+| `test_routes.py` | 登录跳转、发布表单 CSRF、步骤边界、开始学习、提交证据、作者反馈幂等、作者搜索、注册跳转 |
 | `smoke_test.py` | 15 步 HTTP 冒烟测试 |
 
-当前结果：**15 passed，覆盖率 62%，CI 门槛 60%**。
+当前结果：**20 passed，覆盖率 68%，CI 门槛 60%**（Python 3.12 本地复测）。
 
 ### 文档 `docs\`
 
@@ -318,5 +318,6 @@ data/           skillbridge.db（自动生成）
 - 演示账号：`小李` / `123456`
 - 其他账号：`王阿姨`、`陈伯`、`林琳`
 - 数据文件：`skillbridge\data\skillbridge.db`
-- 本地工作区用于继续编辑；GitHub `main` 是最终线上版本
+- GitHub `main` 为已发布的最终线上版本；契约落地、测试补充与便携版修复通过 PR #9 合并回 `main`。
+- 本轮新增进展汇报稿在 `SkillBridge_课程大作业_进展汇报/` 目录，最终汇报稿根据老师评价再更新。
 - `.acl-recovery` 是 DSH 的隐藏恢复目录，不是项目内容

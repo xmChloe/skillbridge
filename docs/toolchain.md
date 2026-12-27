@@ -54,8 +54,8 @@ python -m pytest -q
 当前本地结果：
 
 ```text
-15 passed
-TOTAL 62%
+20 passed
+TOTAL 68%
 ```
 
 覆盖的核心路径：
@@ -63,7 +63,7 @@ TOTAL 62%
 - `tests/test_auth.py`：密码哈希、畸形哈希、Session token、开放重定向。
 - `tests/test_helpers.py`：标签归一化、整数解析、HTTP 状态短语。
 - `tests/test_db.py`：演示数据、徽章幂等。
-- `tests/test_routes.py`：未登录跳转、登录、开始学习、提交证据、作者反馈、CSRF 拒绝。
+- `tests/test_routes.py`：未登录跳转、登录、发布表单 CSRF、步骤 3—7 边界、开始学习、提交证据、作者反馈幂等、作者搜索、注册跳转。
 
 `pyproject.toml` 中设置了 `--cov-fail-under=60`，覆盖率低于 60% 时 CI 直接失败。
 
@@ -99,5 +99,5 @@ python run.py
 ## 8. 已知限制
 
 - 单人项目，PR 没有第二人 review；人工 Gate 由提交者自己执行。
-- 覆盖率 62%，主要缺口在编辑微课、个人资料页和错误处理分支。
+- 覆盖率 68%，主要缺口在应用启动、静态文件服务和部分页面的异常分支。
 - GitHub Actions 的 Node 20 弃用提示是平台级 warning，不影响测试结果。
