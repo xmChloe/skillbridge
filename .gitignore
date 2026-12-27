@@ -7,7 +7,8 @@ __pycache__/
 .acl-recovery/
 skillbridge/data/*.db
 dist*/
-build/
+build/*
+!build/SkillBridge.spec
 *.zip
 *.pptx
 *.pdf
