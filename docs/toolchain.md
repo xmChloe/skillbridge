@@ -10,7 +10,7 @@
 | 开发环境 | VS Code + Git + GitHub | [`.vscode/settings.json`](../.vscode/settings.json)、[`.vscode/extensions.json`](../.vscode/extensions.json) |
 | AI 协作规范 | [`prompt_contract.md`](../prompt_contract.md) + [`.cursorrules`](../.cursorrules) | Python 3.8 兼容、零重型框架、CSRF 403、图片上传魔数校验 |
 | 后端 | Python 3.8+ / stdlib `wsgiref` / `sqlite3` / `email.parser` / Jinja2 | [`skillbridge/`](../skillbridge/)（含 `media.py` 独立纯标准库模块） |
-| 测试 | PyTest + pytest-cov | [`tests/`](../tests/)（23 个测试）、[`pyproject.toml`](../pyproject.toml)（60% 门槛） |
+| 测试 | PyTest + pytest-cov | [`tests/`](../tests/)（24 个测试）、[`pyproject.toml`](../pyproject.toml)（60% 门槛） |
 | CI | GitHub Actions | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)（Python 3.8 / 3.12 双版本矩阵） |
 
 ## 2. 测试与覆盖率（v2.0 本地实测）

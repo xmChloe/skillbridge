@@ -1057,6 +1057,22 @@ def app(environ, start_response):
     method = environ.get("REQUEST_METHOD", "GET").upper()
     query = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True)
 
+    if path == "/manifest.webmanifest":
+        status, _, body = _serve_from_dir(STATIC_DIR, "manifest.webmanifest")
+        headers = [("Content-Type", "application/manifest+json; charset=utf-8")]
+        start_response(f"{status} {status_phrase(status)}", headers)
+        return [body]
+
+    if path == "/sw.js":
+        status, _, body = _serve_from_dir(STATIC_DIR, "sw.js")
+        headers = [
+            ("Content-Type", "application/javascript; charset=utf-8"),
+            ("Service-Worker-Allowed", "/"),
+            ("Cache-Control", "no-cache"),
+        ]
+        start_response(f"{status} {status_phrase(status)}", headers)
+        return [body]
+
     if path.startswith("/static/"):
         status, headers, body = serve_static(path)
         start_response(f"{status} {status_phrase(status)}", headers)
@@ -1158,13 +1174,20 @@ def _detect_lan_ip() -> str:
 
 
 def main():
-    lan_mode = ("--lan" in sys.argv) or (os.environ.get("SKILLBRIDGE_LAN") == "1")
+    headless = (os.environ.get("SKILLBRIDGE_HEADLESS") == "1") or (
+        bool(os.environ.get("PORT")) and os.name != "nt"
+    )
+    lan_mode = (
+        ("--lan" in sys.argv)
+        or (os.environ.get("SKILLBRIDGE_LAN") == "1")
+        or headless
+    )
     host = "0.0.0.0" if lan_mode else os.environ.get("SKILLBRIDGE_HOST", "127.0.0.1")
-    port = int(os.environ.get("SKILLBRIDGE_PORT", "8000"))
+    port = int(os.environ.get("SKILLBRIDGE_PORT") or os.environ.get("PORT") or "8000")
     local_url = f"http://127.0.0.1:{port}"
     probe_host = "127.0.0.1"
 
-    if _port_in_use(probe_host, port):
+    if not headless and _port_in_use(probe_host, port):
         if sys.stdout:
             print("=" * 60)
             print("  SkillBridge 已在运行，正在为你打开浏览器...")
@@ -1183,7 +1206,7 @@ def main():
         print(f"  本机访问：{local_url}（演练全程免登录）")
         if lan_mode or host == "0.0.0.0":
             lan_ip = _detect_lan_ip()
-            print(f"  家庭同 Wi-Fi 共享地址：http://{lan_ip}:{port}")
+            print(f"  手机/平板同 Wi-Fi 访问地址：http://{lan_ip}:{port}")
         else:
             print("  提示：需要让家人用手机/平板连同 Wi-Fi 练习时，可运行 python run.py --lan")
         print("  示例创作账号：小李 / 123456    示例空间码：BRIDGE2026")
@@ -1199,8 +1222,9 @@ def main():
         handler_class=QuietHandler,
     )
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    time.sleep(0.35)
-    _open_browser(local_url)
+    if not headless:
+        time.sleep(0.35)
+        _open_browser(local_url)
 
     try:
         while True:
