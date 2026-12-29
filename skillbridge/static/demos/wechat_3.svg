@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" width="400" height="720">
+  <defs>
+    <filter id="softShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1c1917" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect width="400" height="720" fill="#f5f5f5"/>
+  <!-- Status bar -->
+  <rect width="400" height="36" fill="#ffffff"/>
+  <text x="22" y="23" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#18181b">09:41</text>
+  <text x="378" y="23" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#71717a">5G  86%</text>
+  <!-- Navigation bar -->
+  <rect y="36" width="400" height="50" fill="#ffffff"/>
+  <line x1="0" y1="86" x2="400" y2="86" stroke="#e4e4e7" stroke-width="1"/>
+  <text x="200" y="67" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16.5" font-weight="600" fill="#18181b">发送位置</text>
+  <text x="20" y="67" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#52525b">返回</text>
+  <text x="380" y="66" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a1a1aa">示例界面</text>
+  
+  <rect x="20" y="106" width="360" height="334" rx="16" fill="#e6eff2" stroke="#d4e2e7"/>
+  <path d="M20 220 Q180 180 380 260" stroke="#ffffff" stroke-width="14" fill="none"/>
+  <path d="M160 106 L210 440" stroke="#ffffff" stroke-width="12" fill="none"/>
+  <circle cx="195" cy="242" r="28" fill="rgba(31,81,63,0.16)"/>
+  <circle cx="195" cy="242" r="9" fill="#1f513f" stroke="#ffffff" stroke-width="3"/>
+  <rect x="112" y="276" width="176" height="30" rx="15" fill="#ffffff" filter="url(#softShadow)"/>
+  <text x="200" y="295" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#27272a">当前位置：人民公园南门</text>
+
+  <rect x="0" y="468" width="400" height="252" rx="20" fill="#ffffff" filter="url(#softShadow)"/>
+  <text x="200" y="492" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="#71717a">选择位置发送方式</text>
+
+  <!-- Trap: 发送位置 [0.06, 0.70, 0.88, 0.10] -->
+  <rect x="24" y="508" width="352" height="66" rx="12" fill="#fafafa" stroke="#e4e4e7"/>
+  <text x="200" y="538" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16" font-weight="600" fill="#3f3f46">发送位置</text>
+  <text x="200" y="559" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#71717a">只发一个静态地点，不会随移动更新</text>
+
+  <!-- Target: 共享实时位置 [0.06, 0.82, 0.88, 0.10] -->
+  <rect x="24" y="592" width="352" height="68" rx="12" fill="#eef6f2" stroke="#1f513f" stroke-width="1.8"/>
+  <text x="200" y="622" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17" font-weight="700" fill="#1f513f">共享实时位置</text>
+  <text x="200" y="644" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#4d7c6b">双方实时看到移动轨迹与距离</text>
+
+  <text x="200" y="694" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#a1a1aa">取消</text>
+
+</svg>

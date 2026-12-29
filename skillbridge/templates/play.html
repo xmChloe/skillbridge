@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+{% block title %}{{ drill.title }} · SkillBridge{% endblock %}
+{% block content %}
+<a class="crumb" href="/">← BACK / 返回演练目录</a>
+
+<section class="page-bar reveal">
+  <div>
+    <div class="stamp-row" style="margin-bottom:10px;">
+      <span class="stamp stamp-cat">{{ CATEGORIES[drill.category] }}</span>
+      {% if drill.is_sample %}<span class="stamp stamp-sample">示例演练</span>{% endif %}
+      <span class="stamp">适用：{{ drill.audience }}</span>
+    </div>
+    <h1>{{ drill.title }}</h1>
+    <p class="sub">{{ drill.summary }}</p>
+  </div>
+  <div class="stamp-row">
+    <div class="mode-strip">
+      <a class="{% if initial_mode == 'guided' %}active{% endif %}" href="/drills/{{ drill.id }}/play?mode=guided">引导练习</a>
+      <a class="{% if initial_mode == 'exam' %}active{% endif %}" href="/drills/{{ drill.id }}/play?mode=exam">独立自测</a>
+      <a href="/drills/{{ drill.id }}/card">速查卡</a>
+      <a href="/drills/{{ drill.id }}/heatmap">热力图</a>
+    </div>
+    {% if is_author %}
+      <a class="btn btn-ghost btn-small" href="/drills/{{ drill.id }}/edit">编辑</a>
+    {% endif %}
+  </div>
+</section>
+
+{% if drill.bilibili_embed %}
+<section class="video-strip">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div>
+      <strong>参考讲解视频</strong>
+      <span class="small muted" style="margin-left:10px;">可先看视频演示，再在下方模拟界面亲手操作</span>
+    </div>
+    <div class="stamp-row">
+      <button type="button" id="toggleBiliBtn" class="btn btn-ghost btn-small">展开/收起视频</button>
+      <a class="small muted" href="{{ drill.bilibili_watch }}" target="_blank" rel="noopener">新窗口打开</a>
+    </div>
+  </div>
+  <div id="biliWrap" class="video-frame-wrap" style="display:none;">
+    <iframe src="{{ drill.bilibili_embed }}" allowfullscreen="true" referrerpolicy="no-referrer"></iframe>
+  </div>
+</section>
+{% endif %}
+
+<div class="studio-split reveal reveal-d1">
+  <section class="studio-stage-col">
+    <div class="drafting-mat">
+      <div id="stageScreen" class="stage-screen {% if drill.category == 'phone' %}phone-mode{% else %}wide-mode{% endif %}">
+        <img id="stageImg" src="{{ drill.steps[0].image_path if drill.steps else '' }}" alt="模拟操作界面" draggable="false">
+        <div id="hintOverlay" class="hotspot-hint" style="display:none;"></div>
+        <div id="markerLayer"></div>
+      </div>
+    </div>
+
+    <div id="feedbackBanner" class="ticker">
+      请直接在上方模拟界面中点击对应按钮，点错不会产生任何实际操作。
+    </div>
+
+    <div id="resultCard" class="result-sheet" style="display:none;">
+      <div class="hero-kicker" style="color:var(--pine);margin-bottom:6px;">COMPLETED</div>
+      <h2 id="resultHeadline">本轮演练已完成</h2>
+      <p id="resultSub" class="sub"></p>
+      <div class="metric-strip">
+        <div class="metric-cell"><strong id="resSteps">0</strong><span>完成步数</span></div>
+        <div class="metric-cell"><strong id="resTraps">0</strong><span>误点拦截</span></div>
+        <div class="metric-cell"><strong id="resMisses">0</strong><span>空白误触</span></div>
+        <div class="metric-cell"><strong id="resDuration">0s</strong><span>耗时</span></div>
+      </div>
+      <div class="stamp-row">
+        <a class="btn btn-primary btn-small" href="/drills/{{ drill.id }}/heatmap">查看点击热力图</a>
+        {% if initial_mode == 'guided' %}
+          <a class="btn btn-pine btn-small" href="/drills/{{ drill.id }}/play?mode=exam">进入独立自测</a>
+        {% endif %}
+        <button type="button" id="replayBtn" class="btn btn-ghost btn-small">再练一遍</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="studio-side-col">
+    <div class="progress-meta">
+      <span class="mono small" id="stepBadge">STEP 01 / {{ "%02d"|format(drill.step_count) }}</span>
+      <span class="small muted">{% if initial_mode == 'exam' %}独立自测模式{% else %}引导练习模式{% endif %}</span>
+    </div>
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill" style="width:{{ (100 / drill.step_count)|round(1) if drill.step_count else 100 }}%;"></div>
+    </div>
+
+    <div class="instruction-block">
+      <h2 id="stepTitle" style="margin-bottom:6px;">{{ drill.steps[0].title if drill.steps else '' }}</h2>
+      <p id="stepInstruction" class="instruction-text">{{ drill.steps[0].instruction if drill.steps else '' }}</p>
+      <div class="stamp-row">
+        <button type="button" id="speakBtn" class="btn btn-ghost btn-small">语音朗读</button>
+        {% if initial_mode == 'guided' %}
+          <button type="button" id="hintBtn" class="btn btn-pine btn-small">高亮提示位置</button>
+        {% else %}
+          <span class="stamp stamp-sample">自测中已隐藏提示</span>
+        {% endif %}
+        <button type="button" id="restartBtn" class="btn btn-ghost btn-small">重新开始</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:14px;cursor:pointer;">
+        <input type="checkbox" id="autoVoiceToggle" checked>
+        <span>自动语音播报每一步与拦截提醒</span>
+      </label>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+        <h3 style="margin-bottom:0;font-size:17px;">操作贴士</h3>
+        <span class="mono small muted">{{ drill.tips|length }} 条</span>
+      </div>
+      <p class="small muted" style="margin-bottom:10px;">不同机型或版本的差异说明。</p>
+
+      {% if drill.tips %}
+        {% for tip in drill.tips %}
+          <div class="tip-entry">
+            <div class="tip-head">
+              <div class="stamp-row">
+                <span class="stamp">第 {{ tip.step_order }} 步</span>
+                <span class="stamp">{{ tip.device_tag }}</span>
+                {% if tip.is_sample %}<span class="stamp stamp-sample">示例贴士</span>{% endif %}
+              </div>
+              <span class="muted">{{ tip.author_name }}</span>
+            </div>
+            <p style="margin-bottom:8px;font-size:13.5px;color:var(--ink-2);">{{ tip.content }}</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="small muted mono">有用 {{ tip.helpful_count }}</span>
+              {% if user %}
+                <form method="post" action="/tips/{{ tip.id }}/vote" class="inline-form">
+                  <input type="hidden" name="csrf" value="{{ csrf }}">
+                  <button type="submit" class="btn btn-ghost btn-small" {% if tip.voted %}disabled{% endif %}>
+                    {% if tip.voted %}已点赞{% else %}有用 +1{% endif %}
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="small muted">暂无补充贴士。</p>
+      {% endif %}
+
+      <div class="side-section" style="margin-top:14px;">
+        {% if user %}
+          <form method="post" action="/drills/{{ drill.id }}/tips" class="form">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <label>对应步骤
+              <select name="step_id">
+                {% for s in drill.steps %}
+                  <option value="{{ s.id }}">第 {{ s.step_order }} 步 · {{ s.title }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label>适用机型或系统
+              <input type="text" name="device_tag" placeholder="如：华为 / 苹果 / Win11" maxlength="24">
+            </label>
+            <label>补充说明
+              <textarea name="content" rows="2" required placeholder="写下界面差异或操作注意事项..."></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary btn-small">提交贴士</button>
+          </form>
+        {% else %}
+          <p class="small muted">如需补充操作贴士，请先 <a href="/login?next=/drills/{{ drill.id }}/play" style="color:var(--ink);text-decoration:underline;">登录</a>。</p>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var DRILL_ID = {{ drill.id }};
+  var MODE = {{ initial_mode|tojson_safe }};
+  var STEPS = {{ drill.steps|tojson_safe }};
+
+  var toggleBiliBtn = document.getElementById("toggleBiliBtn");
+  var biliWrap = document.getElementById("biliWrap");
+  if (toggleBiliBtn && biliWrap) {
+    toggleBiliBtn.addEventListener("click", function () {
+      biliWrap.style.display = biliWrap.style.display === "none" ? "block" : "none";
+    });
+  }
+
+  var stepBadge = document.getElementById("stepBadge");
+  var progressFill = document.getElementById("progressFill");
+  var stepTitle = document.getElementById("stepTitle");
+  var stepInstruction = document.getElementById("stepInstruction");
+  var stageScreen = document.getElementById("stageScreen");
+  var stageImg = document.getElementById("stageImg");
+  var hintOverlay = document.getElementById("hintOverlay");
+  var markerLayer = document.getElementById("markerLayer");
+  var feedbackBanner = document.getElementById("feedbackBanner");
+  var resultCard = document.getElementById("resultCard");
+  var speakBtn = document.getElementById("speakBtn");
+  var hintBtn = document.getElementById("hintBtn");
+  var autoVoiceToggle = document.getElementById("autoVoiceToggle");
+  var restartBtn = document.getElementById("restartBtn");
+  var replayBtn = document.getElementById("replayBtn");
+
+  var state = {
+    runId: null,
+    index: 0,
+    startedAt: Date.now(),
+    trapHits: 0,
+    missClicks: 0,
+    hintUses: 0,
+    locked: false,
+    finished: false
+  };
+
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+  function speak(text) {
+    if (!("speechSynthesis" in window) || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN";
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function loadStep(idx) {
+    state.index = idx;
+    state.locked = false;
+    var step = STEPS[idx];
+    stepBadge.textContent = "STEP " + pad2(idx + 1) + " / " + pad2(STEPS.length);
+    if (progressFill) {
+      progressFill.style.width = ((idx + 1) * 100 / STEPS.length).toFixed(1) + "%";
+    }
+    stepTitle.textContent = step.title;
+    stepInstruction.textContent = step.instruction;
+    stageImg.src = step.image_path;
+    hintOverlay.style.display = "none";
+    markerLayer.innerHTML = "";
+    if (autoVoiceToggle && autoVoiceToggle.checked) {
+      speak(step.instruction);
+    }
+  }
+
+  function setBanner(kind, text) {
+    feedbackBanner.className = "ticker" + (kind ? " " + kind : "");
+    feedbackBanner.textContent = text;
+  }
+
+  function addMarker(x, y, outcome) {
+    var m = document.createElement("div");
+    m.className = "click-marker " + outcome;
+    m.style.left = (x * 100).toFixed(2) + "%";
+    m.style.top = (y * 100).toFixed(2) + "%";
+    m.textContent = outcome === "hit" ? "对" : (outcome === "trap" ? "!" : "?");
+    markerLayer.appendChild(m);
+  }
+
+  function startSession() {
+    state.index = 0;
+    state.startedAt = Date.now();
+    state.trapHits = 0;
+    state.missClicks = 0;
+    state.hintUses = 0;
+    state.finished = false;
+    state.locked = false;
+    resultCard.style.display = "none";
+    setBanner("", "请直接在上方模拟界面中点击对应按钮，点错不会产生任何实际操作。");
+
+    fetch("/api/runs/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ drill_id: DRILL_ID, mode: MODE })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.ok) state.runId = res.run_id;
+        loadStep(0);
+      })
+      .catch(function () {
+        loadStep(0);
+      });
+  }
+
+  function finishSession() {
+    state.finished = true;
+    state.locked = true;
+    var sec = Math.max(1, Math.round((Date.now() - state.startedAt) / 1000));
+    if (state.runId) {
+      fetch("/api/runs/" + state.runId + "/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hint_uses: state.hintUses, duration_sec: sec })
+      }).catch(function () {});
+    }
+    document.getElementById("resSteps").textContent = String(STEPS.length);
+    document.getElementById("resTraps").textContent = String(state.trapHits);
+    document.getElementById("resMisses").textContent = String(state.missClicks);
+    document.getElementById("resDuration").textContent = sec + "s";
+
+    var headline = state.trapHits === 0 && state.hintUses === 0
+      ? "全部独立通关"
+      : "已完成本轮演练";
+    var sub = state.trapHits > 0
+      ? "本轮拦截了 " + state.trapHits + " 次易错区域点击，建议再尝试一次独立自测。"
+      : "所有关键步骤均已准确完成。";
+    document.getElementById("resultHeadline").textContent = headline;
+    document.getElementById("resultSub").textContent = sub;
+    resultCard.style.display = "block";
+    if (autoVoiceToggle && autoVoiceToggle.checked) {
+      speak("全部步骤已完成。");
+    }
+  }
+
+  stageScreen.addEventListener("click", function (ev) {
+    if (state.locked || state.finished) return;
+    var rect = stageImg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    var y = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
+    var step = STEPS[state.index];
+
+    if (!state.runId) return;
+    state.locked = true;
+    fetch("/api/runs/" + state.runId + "/click", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ step_id: step.id, x: x, y: y })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        addMarker(x, y, res.outcome);
+        if (res.outcome === "hit") {
+          setBanner("hit", "正确：" + res.message);
+          if (autoVoiceToggle && autoVoiceToggle.checked) speak(res.message);
+          setTimeout(function () {
+            if (state.index + 1 < STEPS.length) {
+              loadStep(state.index + 1);
+            } else {
+              state.index = STEPS.length;
+              finishSession();
+            }
+          }, 900);
+        } else if (res.outcome === "trap") {
+          state.trapHits += 1;
+          stageScreen.classList.remove("shake");
+          void stageScreen.offsetWidth;
+          stageScreen.classList.add("shake");
+          setBanner("trap", "已拦截【" + res.trap_label + "】：" + res.message);
+          if (autoVoiceToggle && autoVoiceToggle.checked) speak(res.message);
+          state.locked = false;
+        } else {
+          state.missClicks += 1;
+          setBanner("miss", "提示：" + res.message);
+          if (autoVoiceToggle && autoVoiceToggle.checked) speak(res.message);
+          state.locked = false;
+        }
+      })
+      .catch(function () {
+        state.locked = false;
+      });
+  });
+
+  if (hintBtn) {
+    hintBtn.addEventListener("click", function () {
+      if (state.finished) return;
+      var step = STEPS[state.index];
+      state.hintUses += 1;
+      hintOverlay.style.left = (step.target_x * 100) + "%";
+      hintOverlay.style.top = (step.target_y * 100) + "%";
+      hintOverlay.style.width = (step.target_w * 100) + "%";
+      hintOverlay.style.height = (step.target_h * 100) + "%";
+      hintOverlay.style.display = "block";
+      var msg = step.hint_text || "绿色虚线框就是这一步要点击的位置。";
+      setBanner("miss", "提示：" + msg);
+      if (autoVoiceToggle && autoVoiceToggle.checked) speak(msg);
+    });
+  }
+
+  if (speakBtn) {
+    speakBtn.addEventListener("click", function () {
+      var step = STEPS[Math.min(state.index, STEPS.length - 1)];
+      if (step) speak(step.instruction);
+    });
+  }
+  if (restartBtn) restartBtn.addEventListener("click", startSession);
+  if (replayBtn) replayBtn.addEventListener("click", startSession);
+
+  startSession();
+})();
+</script>
+{% endblock %}

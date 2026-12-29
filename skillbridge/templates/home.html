@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}SkillBridge 技能桥 · 交互式操作演练{% endblock %}
+{% block content %}
+<section class="hero-editorial reveal">
+  <div>
+    <div class="hero-kicker">Interactive Practice Manual</div>
+    <h1 class="hero-title">先在模拟界面练熟，<br>再放心动手操作</h1>
+    <p class="hero-deck">
+      把电脑办公入门、前沿 AI 软件配置、高校硬件实验与日常手机步骤做成可点击的互动演练手册。支持语音朗读、大字模式与易错拦截，让每个人在陌生软件和设备面前都能放心练熟。
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="/drills/5/play">体验电脑办公入门 →</a>
+      <a class="btn btn-ghost" href="/drills/7/play">体验 Hi3861 硬件实验</a>
+      <a class="btn btn-ghost" href="{% if user %}/drills/new{% else %}/login?next=/drills/new{% endif %}">制作新演练</a>
+    </div>
+  </div>
+
+  <div class="ledger">
+    <div class="ledger-row">
+      <span class="ledger-label"><span class="ledger-num">01</span>可演练场景</span>
+      <span class="ledger-val">{{ totals.drill_count }}</span>
+    </div>
+    <div class="ledger-row">
+      <span class="ledger-label"><span class="ledger-num">02</span>已完成练习</span>
+      <span class="ledger-val">{{ totals.real_runs }}</span>
+    </div>
+    <div class="ledger-row">
+      <span class="ledger-label"><span class="ledger-num">03</span>累计拦截误点</span>
+      <span class="ledger-val">{{ totals.traps_caught }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="filter-rail reveal reveal-d1">
+  <div class="tab-rail">
+    <a class="tab-link {% if not category %}active{% endif %}" href="/">全部目录</a>
+    <a class="tab-link {% if category == 'office' %}active{% endif %}" href="/?category=office">电脑办公入门</a>
+    <a class="tab-link {% if category == 'phone' %}active{% endif %}" href="/?category=phone">手机日常</a>
+    <a class="tab-link {% if category == 'appliance' %}active{% endif %}" href="/?category=appliance">硬件与设备面板</a>
+    <a class="tab-link {% if category == 'campus' %}active{% endif %}" href="/?category=campus">AI 与前沿软件</a>
+  </div>
+  <form class="search-minimal" method="get" action="/">
+    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+    <input type="text" name="q" value="{{ q }}" placeholder="搜索挂号、微信、洗衣机、软件...">
+    <button class="btn btn-ghost btn-small" type="submit">检索</button>
+    {% if q %}<a class="small muted" href="/{% if category %}?category={{ category }}{% endif %}">清除</a>{% endif %}
+  </form>
+</section>
+
+{% if drills %}
+  {% set lead = drills[0] %}
+  <article class="feature-spread reveal reveal-d2">
+    <a class="feature-mat" href="/drills/{{ lead.id }}/play">
+      <img src="{{ lead.cover }}" alt="{{ lead.title }}">
+    </a>
+    <div>
+      <div class="index-huge">FEATURED / NO. 01</div>
+      <div class="stamp-row" style="margin-bottom:14px;">
+        <span class="stamp stamp-cat">{{ CATEGORIES[lead.category] }}</span>
+        {% if lead.is_sample %}<span class="stamp stamp-sample">示例演练</span>{% endif %}
+        <span class="small muted mono">{{ lead.step_count }} STEPS · {{ lead.trap_count }} TRAPS</span>
+      </div>
+      <h2 class="feature-title"><a href="/drills/{{ lead.id }}/play">{{ lead.title }}</a></h2>
+      <p class="feature-desc">{{ lead.summary }}</p>
+      <div class="stamp-row" style="gap:16px;">
+        <a class="btn btn-primary" href="/drills/{{ lead.id }}/play">开始演练</a>
+        <div class="inline-links">
+          <a href="/drills/{{ lead.id }}/play?mode=exam">独立自测</a>
+          <a href="/drills/{{ lead.id }}/card">速查卡</a>
+          <a href="/drills/{{ lead.id }}/heatmap">热力图</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {% if drills|length > 1 %}
+    <section class="catalog-list reveal reveal-d3">
+      {% for d in drills[1:] %}
+        <article class="catalog-row">
+          <div class="catalog-idx">{{ "%02d"|format(loop.index + 1) }}</div>
+          <div>
+            <div class="stamp-row" style="margin-bottom:8px;">
+              <span class="stamp stamp-cat">{{ CATEGORIES[d.category] }}</span>
+              {% if d.is_sample %}<span class="stamp stamp-sample">示例演练</span>{% endif %}
+              <span class="small muted">{{ d.step_count }} 步 · {{ d.trap_count }} 处易错区</span>
+            </div>
+            <h3><a href="/drills/{{ d.id }}/play">{{ d.title }}</a></h3>
+            <p class="sub">{{ d.summary }}</p>
+          </div>
+          <a class="catalog-thumb" href="/drills/{{ d.id }}/play">
+            <img src="{{ d.cover }}" alt="{{ d.title }}">
+          </a>
+          <div class="catalog-actions">
+            <a class="btn btn-primary btn-small" href="/drills/{{ d.id }}/play">开始演练</a>
+            <div class="inline-links">
+              <a href="/drills/{{ d.id }}/play?mode=exam">自测</a>
+              <a href="/drills/{{ d.id }}/card">速查卡</a>
+              <a href="/drills/{{ d.id }}/heatmap">热力图</a>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+{% else %}
+  <div class="empty-editorial">
+    <h3>未找到匹配的演练</h3>
+    <p class="sub" style="margin-bottom:16px;">可调整关键词重新检索，或上传截图制作新演练。</p>
+    <a class="btn btn-ghost btn-small" href="/">查看全部目录</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+  <defs>
+    <linearGradient id="panelBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="100%" stop-color="#18181b"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="460" fill="#e7e5e4"/>
+  <rect x="18" y="20" width="684" height="420" rx="20" fill="url(#panelBg)" stroke="#3f3f46" stroke-width="2"/>
+  <text x="44" y="58" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16" font-weight="600" fill="#f4f4f5">滚筒洗衣机控制面板（已选标准洗）</text>
+  <text x="676" y="58" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#a1a1aa">示例控制面板</text>
+  
+  <rect x="468" y="88" width="204" height="128" rx="14" fill="#09090b" stroke="#3f3f46" stroke-width="1.5"/>
+  <text x="570" y="156" text-anchor="middle" font-family="Consolas, monospace" font-size="42" font-weight="700" fill="#6ee7b7">0:48</text>
+  <text x="570" y="194" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#a1a1aa">已选标准洗，请按启动</text>
+
+  <!-- Trap: 童锁 [0.07, 0.22, 0.16, 0.18] -->
+  <rect x="50" y="101" width="115" height="83" rx="10" fill="#2c191d" stroke="#b91c1c" stroke-width="1.2"/>
+  <text x="107" y="138" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.5" font-weight="600" fill="#fca5a5">童锁</text>
+  <text x="107" y="162" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#f87171">长按锁死面板</text>
+
+  <!-- Trap: 95°C 筒自洁 [0.26, 0.22, 0.19, 0.18] -->
+  <rect x="187" y="101" width="137" height="83" rx="10" fill="#2c191d" stroke="#b91c1c" stroke-width="1.2"/>
+  <text x="255" y="138" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15" font-weight="600" fill="#fca5a5">95°C 筒自洁</text>
+  <text x="255" y="162" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#f87171">空桶高温勿放衣</text>
+
+  <rect x="342" y="101" width="104" height="83" rx="10" fill="#27272a" stroke="#3f3f46"/>
+  <text x="394" y="148" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#d4d4d8">预约时间</text>
+
+  <text x="50" y="226" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="#a1a1aa">常用洗衣程序</text>
+  <!-- Target: 标准洗 [0.08, 0.54, 0.20, 0.22] -->
+  <rect x="58" y="248" width="144" height="101" rx="12" fill="#14332a" stroke="#6ee7b7" stroke-width="2"/>
+  <text x="130" y="294" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18.5" font-weight="700" fill="#fafafa">标准洗</text>
+  <text x="130" y="322" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#a7f3d0">日常棉麻 48分钟</text>
+
+  <rect x="218" y="248" width="102" height="101" rx="12" fill="#27272a" stroke="#3f3f46"/>
+  <text x="269" y="296" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14.5" fill="#e4e4e7">快洗 15'</text>
+  <text x="269" y="320" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#71717a">少量薄衣</text>
+
+  <rect x="332" y="248" width="94" height="101" rx="12" fill="#27272a" stroke="#3f3f46"/>
+  <text x="379" y="296" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14.5" fill="#e4e4e7">羊毛柔洗</text>
+  <text x="379" y="320" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#71717a">毛衣专用</text>
+
+  <!-- 启动/暂停 [0.61, 0.56, 0.15, 0.26] -->
+  <circle cx="493" cy="316" r="49" fill="#1f513f" stroke="#a7f3d0" stroke-width="2"/>
+  <text x="493" y="314" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17" font-weight="700" fill="#ffffff">启动</text>
+  <text x="493" y="336" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#d1fae5">暂停</text>
+
+  <!-- 电源键 [0.79, 0.60, 0.14, 0.22] -->
+  <circle cx="620" cy="322" r="43" fill="#1f513f" stroke="#d4d4d8" stroke-width="2"/>
+  <text x="620" y="320" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17" font-weight="700" fill="#ffffff">电源</text>
+  <text x="620" y="340" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#e4e4e7">已开启</text>
+
+</svg>

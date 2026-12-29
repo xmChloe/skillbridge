@@ -1,13 +1,10 @@
 {% extends "base.html" %}
-{% block title %}出错了 · SkillBridge{% endblock %}
+{% block title %}提示 · SkillBridge{% endblock %}
 {% block content %}
-<section class="error-page">
-  <div class="error-code">!</div>
-  <h1>{{ message or "页面不存在。" }}</h1>
-  <p class="sub">可能是链接过期，或者这门微课已经被删除。</p>
-  <div class="head-actions">
-    <a class="btn btn-primary" href="/">回到工作台</a>
-    <a class="btn btn-ghost" href="/lessons">去课程广场</a>
-  </div>
+<section class="auth-sheet reveal" style="text-align:center;">
+  <div class="hero-kicker">NOTICE</div>
+  <h1>页面提示</h1>
+  <p class="sub" style="margin-bottom:24px;">{{ message or "请返回目录重试。" }}</p>
+  <a class="btn btn-primary" href="/">返回演练目录</a>
 </section>
 {% endblock %}

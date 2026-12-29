@@ -8,19 +8,22 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
+  <header class="masthead">
+    <div class="container masthead-inner">
       <a class="brand" href="/">
-        <img class="brand-logo" src="/static/logo.png" alt="SkillBridge 技能桥">
-        <span class="brand-text">SkillBridge <em>技能桥</em></span>
+        <span class="brand-mark">SkillBridge 技能桥</span>
+        <span class="brand-sub">Interactive Manual</span>
       </a>
       <nav class="nav">
+        <a href="/">演练目录</a>
+        <a href="{% if user %}/drills/new{% else %}/login?next=/drills/new{% endif %}">制作演练</a>
+        <button type="button" id="globalCareToggle" class="care-toggle" aria-pressed="false">大字模式</button>
         {% if user %}
-          <a href="/lessons">课程广场</a>
-          <a href="/lessons/new">发布微课</a>
-          <a href="/portfolio">我的学习</a>
-          <a href="/profile">资料</a>
-          <span class="nav-user">{{ user.name }}<small>{{ user.course_code }}</small></span>
+          <a href="/studio">我的创作</a>
+          <span class="nav-user">
+            {{ user.name }}
+            {% if user.is_sample %}<span class="stamp stamp-sample">示例</span>{% endif %}
+          </span>
           <form method="post" action="/logout" class="inline-form">
             <input type="hidden" name="csrf" value="{{ csrf }}">
             <input type="hidden" name="action" value="logout">
@@ -28,7 +31,7 @@
           </form>
         {% else %}
           <a href="/login">登录</a>
-          <a class="btn btn-small" href="/register">加入课程</a>
+          <a href="/register">注册</a>
         {% endif %}
       </nav>
     </div>
@@ -42,8 +45,34 @@
   </main>
 
   <footer class="footer">
-    <div class="container">SkillBridge 技能桥 · 教育软件设计课程作业 · 纯在线异步微课互学</div>
+    <div class="container footer-inner">
+      <span>SkillBridge 技能桥 · 交互式操作演练手册</span>
+      <span class="mono">EDITION 2.0</span>
+    </div>
   </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("globalCareToggle");
+      function applyCare(on) {
+        document.body.classList.toggle("care-mode", on);
+        if (btn) {
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.textContent = on ? "标准字号" : "大字模式";
+        }
+      }
+      var saved = localStorage.getItem("sb_care_mode") === "1";
+      var urlCare = new URLSearchParams(window.location.search).get("care") === "1";
+      applyCare(saved || urlCare);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = !document.body.classList.contains("care-mode");
+          localStorage.setItem("sb_care_mode", next ? "1" : "0");
+          applyCare(next);
+        });
+      }
+    })();
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+  <defs>
+    <filter id="winShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#18181b" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="720" height="460" fill="#eae8e3"/>
+  <rect x="20" y="18" width="680" height="424" rx="12" fill="#ffffff" stroke="#d6d3d1" filter="url(#winShadow)"/>
+  <path d="M20 30 Q20 18 32 18 L688 18 Q700 18 700 30 L700 54 L20 54 Z" fill="#f5f5f4"/>
+  <line x1="20" y1="54" x2="700" y2="54" stroke="#e7e5e4"/>
+  <text x="38" y="40" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#292524">未命名文档 - 文字处理软件（尚未保存）</text>
+  <text x="680" y="40" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a8a29e">示例界面</text>
+  
+  <!-- Toolbar strip -->
+  <rect x="20" y="54" width="680" height="44" fill="#fafaf9"/>
+  <line x1="20" y1="98" x2="700" y2="98" stroke="#e4e4e7"/>
+
+  <!-- Target: 文件 [0.04, 0.13, 0.11, 0.09] => x=29, y=60, w=79, h=41 -->
+  <rect x="32" y="60" width="76" height="32" rx="6" fill="#1f513f"/>
+  <text x="70" y="81" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff">文件</text>
+
+  <text x="134" y="81" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" fill="#52525b">开始</text>
+  <text x="184" y="81" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" fill="#52525b">插入</text>
+  <text x="234" y="81" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" fill="#52525b">排版</text>
+  <text x="310" y="81" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#b45309">当前状态：有新内容未保存</text>
+
+  <!-- Trap: 关闭窗口 X [0.85, 0.13, 0.11, 0.09] => x=612, y=60, w=79, h=41 -->
+  <rect x="614" y="60" width="74" height="32" rx="6" fill="#fef2f2" stroke="#f87171"/>
+  <text x="651" y="81" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" font-weight="700" fill="#b91c1c">关闭窗口</text>
+
+  <!-- Document Page -->
+  <rect x="116" y="116" width="488" height="300" fill="#ffffff" stroke="#d6d3d1" filter="url(#winShadow)"/>
+  <text x="156" y="162" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#18181b">本周工作交接记录</text>
+  <line x1="156" y1="176" x2="564" y2="176" stroke="#e4e4e7"/>
+  <text x="156" y="210" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#3f3f46">1. 已核对今日库房入库数量，共 42 件。</text>
+  <text x="156" y="242" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#3f3f46">2. 明天上午 9 点需整理新的登记表。</text>
+  <text x="156" y="274" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#3f3f46">3. 填写完成后请先保存，再关闭软件。</text>
+
+</svg>

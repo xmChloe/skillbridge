@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}编辑演练{% else %}可视化热区制作台{% endif %} · SkillBridge{% endblock %}
+{% block content %}
+<a class="crumb" href="/studio">← BACK / 返回我的创作</a>
+
+<section class="page-bar reveal">
+  <div>
+    <h1>{% if editing %}编辑演练{% else %}可视化热区制作台{% endif %}</h1>
+    <p class="sub">上传真实截图或照片，在画布上拖拽框出绿色正确区域与红色易错区域即可发布。</p>
+  </div>
+</section>
+
+<form id="drillForm" method="post" action="{% if editing %}/drills/{{ drill.id }}/edit{% else %}/drills/new{% endif %}" class="stack">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="action" value="save">
+  <input type="hidden" name="steps_json" id="stepsJsonInput" value="">
+
+  <section class="sheet-box form">
+    <h2 style="margin-bottom:4px;">01 / 基本信息</h2>
+    <div class="form-row-2">
+      <label>演练标题
+        <input type="text" name="title" value="{{ form_data.title }}" required placeholder="例如：手机预约挂号 / 空调遥控器开机">
+      </label>
+      <label>场景分类
+        <select name="category">
+          {% for key, label in CATEGORIES.items() %}
+            <option value="{{ key }}" {% if form_data.category == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="form-row-2">
+      <label>适用人群
+        <input type="text" name="audience" value="{{ form_data.audience }}" placeholder="例如：长辈 / 新手">
+      </label>
+      <label>标签（逗号分隔）
+        <input type="text" name="tags" value="{{ form_data.tags }}" placeholder="例如：微信, 挂号, 家电">
+      </label>
+    </div>
+    <label>简介
+      <textarea name="summary" rows="2" required placeholder="简要说明这套演练帮助完成什么操作...">{{ form_data.summary }}</textarea>
+    </label>
+    <label>参考视频链接（可选）
+      <input type="text" name="bilibili_url" value="{{ form_data.bilibili_url }}" placeholder="可选粘贴视频链接或 BV 号，不填则仅展示模拟演练">
+    </label>
+  </section>
+
+  <section class="sheet-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+      <h2 style="margin-bottom:0;">02 / 步骤与热区标注</h2>
+      <div class="stamp-row">
+        <button type="button" id="addStepBtn" class="btn btn-primary btn-small">+ 添加一步</button>
+        <button type="button" id="delStepBtn" class="btn btn-ghost btn-small">删除当前步</button>
+      </div>
+    </div>
+
+    <div class="step-tab-list" id="stepTabs"></div>
+
+    <div class="editor-split">
+      <div class="stack" style="gap:14px;">
+        <div class="stamp-row">
+          <button type="button" id="modeTargetBtn" class="btn btn-pine btn-small">画绿色正确区</button>
+          <button type="button" id="modeTrapBtn" class="btn btn-ghost btn-small">画红色易错区</button>
+          <span class="small muted" id="drawModeHint">按住鼠标左键在图上拖拽框选</span>
+        </div>
+
+        <div class="form-row-2">
+          <label class="small" style="font-weight:600;">上传本地截图（PNG/JPG/WEBP ≤ 3MB）
+            <input type="file" id="uploadInput" accept=".png,.jpg,.jpeg,.webp">
+          </label>
+          <label class="small" style="font-weight:600;">或选用内置示例底图
+            <select id="backdropSelect">
+              <option value="">-- 选择示例底图 --</option>
+              {% for path, label in BUILTIN_BACKDROPS %}
+                <option value="{{ path }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <div id="uploadStatus" class="small muted"></div>
+
+        <div class="drafting-mat">
+          <div id="editorCanvas" class="editor-canvas-wrap">
+            <img id="editorImg" src="{{ form_data.steps[0].image_path if form_data.steps else '/static/demos/hospital_1.svg' }}" alt="步骤底图" draggable="false">
+            <div id="zonesLayer"></div>
+            <div id="drawPreview" class="draw-preview" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form">
+        <label>步骤标题
+          <input type="text" id="stepTitleInput" placeholder="例如：第 1 步：点击底部就医服务">
+        </label>
+        <label>操作指引（支持语音朗读）
+          <textarea id="stepInstInput" rows="3" placeholder="用一句清楚直白的话说明要点哪里..."></textarea>
+        </label>
+        <label>点对后的提示语
+          <input type="text" id="stepSuccessInput" placeholder="例如：找得很准，进入下一步。">
+        </label>
+        <label>引导提示文案
+          <input type="text" id="stepHintInput" placeholder="例如：看屏幕最下方左边第一个按钮。">
+        </label>
+
+        <div style="border-top:1px solid var(--rule);padding-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong>红色易错区</strong>
+            <span class="mono small muted" id="trapCountLabel">0 个</span>
+          </div>
+          <div id="trapsEditorList" class="stack" style="gap:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:12px;justify-content:flex-end;">
+    <a class="btn btn-ghost" href="/studio">取消</a>
+    <button type="submit" class="btn btn-primary">{% if editing %}保存修改{% else %}发布演练{% endif %}</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var CSRF = {{ csrf|tojson_safe }};
+  var steps = {{ form_data.steps|tojson_safe }};
+  if (!Array.isArray(steps) || !steps.length) {
+    steps = [{
+      title: "第 1 步：找到正确按钮",
+      instruction: "点击下方正确按钮。",
+      image_path: "/static/demos/hospital_1.svg",
+      target_x: 0.05, target_y: 0.86, target_w: 0.30, target_h: 0.10,
+      success_msg: "点对了。",
+      hint_text: "看画面下方。",
+      traps: []
+    }];
+  }
+
+  var curIdx = 0;
+  var drawMode = "target";
+  var dragging = false;
+  var startX = 0, startY = 0;
+
+  var stepTabs = document.getElementById("stepTabs");
+  var editorCanvas = document.getElementById("editorCanvas");
+  var editorImg = document.getElementById("editorImg");
+  var zonesLayer = document.getElementById("zonesLayer");
+  var drawPreview = document.getElementById("drawPreview");
+  var modeTargetBtn = document.getElementById("modeTargetBtn");
+  var modeTrapBtn = document.getElementById("modeTrapBtn");
+  var drawModeHint = document.getElementById("drawModeHint");
+  var uploadInput = document.getElementById("uploadInput");
+  var uploadStatus = document.getElementById("uploadStatus");
+  var backdropSelect = document.getElementById("backdropSelect");
+  var stepTitleInput = document.getElementById("stepTitleInput");
+  var stepInstInput = document.getElementById("stepInstInput");
+  var stepSuccessInput = document.getElementById("stepSuccessInput");
+  var stepHintInput = document.getElementById("stepHintInput");
+  var trapsEditorList = document.getElementById("trapsEditorList");
+  var trapCountLabel = document.getElementById("trapCountLabel");
+
+  function setDrawMode(mode) {
+    drawMode = mode;
+    if (mode === "target") {
+      modeTargetBtn.className = "btn btn-pine btn-small";
+      modeTrapBtn.className = "btn btn-ghost btn-small";
+      drawModeHint.textContent = "在图上拖拽，框出绿色正确区域";
+    } else {
+      modeTargetBtn.className = "btn btn-ghost btn-small";
+      modeTrapBtn.className = "btn btn-danger btn-small";
+      drawModeHint.textContent = "在图上拖拽，新增红色易错区域";
+    }
+  }
+  modeTargetBtn.addEventListener("click", function () { setDrawMode("target"); });
+  modeTrapBtn.addEventListener("click", function () { setDrawMode("trap"); });
+
+  function renderZones() {
+    var step = steps[curIdx];
+    zonesLayer.innerHTML = "";
+
+    var tBox = document.createElement("div");
+    tBox.className = "zone-box target";
+    tBox.style.left = (step.target_x * 100) + "%";
+    tBox.style.top = (step.target_y * 100) + "%";
+    tBox.style.width = (step.target_w * 100) + "%";
+    tBox.style.height = (step.target_h * 100) + "%";
+    tBox.textContent = "正确区";
+    zonesLayer.appendChild(tBox);
+
+    (step.traps || []).forEach(function (tr, i) {
+      var box = document.createElement("div");
+      box.className = "zone-box trap";
+      box.style.left = (tr.x * 100) + "%";
+      box.style.top = (tr.y * 100) + "%";
+      box.style.width = (tr.w * 100) + "%";
+      box.style.height = (tr.h * 100) + "%";
+      box.textContent = tr.label || ("易错区" + (i + 1));
+      zonesLayer.appendChild(box);
+    });
+  }
+
+  function renderTrapControls() {
+    var step = steps[curIdx];
+    var traps = step.traps || [];
+    trapCountLabel.textContent = traps.length + " 个";
+    trapsEditorList.innerHTML = "";
+    if (!traps.length) {
+      trapsEditorList.innerHTML = '<div class="small muted">暂未设置易错区。</div>';
+      return;
+    }
+    traps.forEach(function (tr, i) {
+      var wrap = document.createElement("div");
+      wrap.style.padding = "12px";
+      wrap.style.background = "var(--vermilion-tint)";
+      wrap.style.borderLeft = "3px solid var(--vermilion)";
+      wrap.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+        '<strong>易错区 #' + (i + 1) + '</strong>' +
+        '<button type="button" class="link-btn" data-del="' + i + '">移除</button>' +
+        '</div>' +
+        '<input type="text" placeholder="名称（如：广告横幅）" style="margin-bottom:6px;" data-label="' + i + '">' +
+        '<input type="text" placeholder="误点后的提示语" data-warn="' + i + '">';
+      var lInput = wrap.querySelector('[data-label="' + i + '"]');
+      var wInput = wrap.querySelector('[data-warn="' + i + '"]');
+      lInput.value = tr.label || "";
+      wInput.value = tr.warning || "";
+      lInput.addEventListener("input", function () {
+        tr.label = lInput.value;
+        renderZones();
+      });
+      wInput.addEventListener("input", function () {
+        tr.warning = wInput.value;
+      });
+      wrap.querySelector('[data-del="' + i + '"]').addEventListener("click", function () {
+        step.traps.splice(i, 1);
+        renderTrapControls();
+        renderZones();
+      });
+      trapsEditorList.appendChild(wrap);
+    });
+  }
+
+  function renderStepTabs() {
+    stepTabs.innerHTML = "";
+    steps.forEach(function (s, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "step-tab" + (idx === curIdx ? " active" : "");
+      btn.textContent = "STEP " + (idx + 1 < 10 ? "0" : "") + (idx + 1);
+      btn.addEventListener("click", function () { selectStep(idx); });
+      stepTabs.appendChild(btn);
+    });
+  }
+
+  function selectStep(idx) {
+    curIdx = idx;
+    var step = steps[curIdx];
+    editorImg.src = step.image_path;
+    backdropSelect.value = step.image_path.indexOf("/static/demos/") === 0 ? step.image_path : "";
+    stepTitleInput.value = step.title || "";
+    stepInstInput.value = step.instruction || "";
+    stepSuccessInput.value = step.success_msg || "";
+    stepHintInput.value = step.hint_text || "";
+    renderStepTabs();
+    renderZones();
+    renderTrapControls();
+  }
+
+  stepTitleInput.addEventListener("input", function () { steps[curIdx].title = stepTitleInput.value; });
+  stepInstInput.addEventListener("input", function () { steps[curIdx].instruction = stepInstInput.value; });
+  stepSuccessInput.addEventListener("input", function () { steps[curIdx].success_msg = stepSuccessInput.value; });
+  stepHintInput.addEventListener("input", function () { steps[curIdx].hint_text = stepHintInput.value; });
+
+  backdropSelect.addEventListener("change", function () {
+    if (!backdropSelect.value) return;
+    steps[curIdx].image_path = backdropSelect.value;
+    editorImg.src = backdropSelect.value;
+    uploadStatus.textContent = "已切换为内置示例底图。";
+  });
+
+  uploadInput.addEventListener("change", function () {
+    var file = uploadInput.files && uploadInput.files[0];
+    if (!file) return;
+    var fd = new FormData();
+    fd.append("csrf", CSRF);
+    fd.append("image", file);
+    uploadStatus.textContent = "正在上传图片...";
+    fetch("/api/upload", {
+      method: "POST",
+      headers: { "X-CSRF-Token": CSRF },
+      body: fd
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.ok) {
+          steps[curIdx].image_path = res.url;
+          editorImg.src = res.url;
+          backdropSelect.value = "";
+          uploadStatus.textContent = "上传成功，现在可以在图上拖拽标注热区。";
+        } else {
+          uploadStatus.textContent = "上传失败：" + (res.error || "请检查图片格式与大小");
+        }
+      })
+      .catch(function () {
+        uploadStatus.textContent = "网络异常，上传失败。";
+      });
+  });
+
+  function relCoords(ev) {
+    var rect = editorImg.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width)),
+      y: Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height))
+    };
+  }
+
+  editorCanvas.addEventListener("mousedown", function (ev) {
+    ev.preventDefault();
+    var p = relCoords(ev);
+    dragging = true;
+    startX = p.x;
+    startY = p.y;
+    drawPreview.style.display = "block";
+    drawPreview.style.left = (startX * 100) + "%";
+    drawPreview.style.top = (startY * 100) + "%";
+    drawPreview.style.width = "0%";
+    drawPreview.style.height = "0%";
+  });
+
+  window.addEventListener("mousemove", function (ev) {
+    if (!dragging) return;
+    var p = relCoords(ev);
+    var x = Math.min(startX, p.x);
+    var y = Math.min(startY, p.y);
+    var w = Math.abs(p.x - startX);
+    var h = Math.abs(p.y - startY);
+    drawPreview.style.left = (x * 100) + "%";
+    drawPreview.style.top = (y * 100) + "%";
+    drawPreview.style.width = (w * 100) + "%";
+    drawPreview.style.height = (h * 100) + "%";
+  });
+
+  window.addEventListener("mouseup", function (ev) {
+    if (!dragging) return;
+    dragging = false;
+    drawPreview.style.display = "none";
+    var p = relCoords(ev);
+    var x = Number(Math.min(startX, p.x).toFixed(4));
+    var y = Number(Math.min(startY, p.y).toFixed(4));
+    var w = Number(Math.abs(p.x - startX).toFixed(4));
+    var h = Number(Math.abs(p.y - startY).toFixed(4));
+    if (w < 0.03 || h < 0.03) return;
+
+    var step = steps[curIdx];
+    if (drawMode === "target") {
+      step.target_x = x;
+      step.target_y = y;
+      step.target_w = w;
+      step.target_h = h;
+    } else {
+      step.traps = step.traps || [];
+      if (step.traps.length < 8) {
+        step.traps.push({
+          x: x, y: y, w: w, h: h,
+          label: "易错区 " + (step.traps.length + 1),
+          warning: "注意，这里是容易误点的区域，请换个位置再试。"
+        });
+      }
+      renderTrapControls();
+    }
+    renderZones();
+  });
+
+  document.getElementById("addStepBtn").addEventListener("click", function () {
+    if (steps.length >= 10) return;
+    var n = steps.length + 1;
+    steps.push({
+      title: "第 " + n + " 步",
+      instruction: "请说明这一步需要点击的位置。",
+      image_path: steps[curIdx].image_path,
+      target_x: 0.30, target_y: 0.45, target_w: 0.30, target_h: 0.12,
+      success_msg: "点对了，继续下一步。",
+      hint_text: "",
+      traps: []
+    });
+    selectStep(steps.length - 1);
+  });
+
+  document.getElementById("delStepBtn").addEventListener("click", function () {
+    if (steps.length <= 1) return;
+    steps.splice(curIdx, 1);
+    selectStep(Math.max(0, curIdx - 1));
+  });
+
+  document.getElementById("drillForm").addEventListener("submit", function () {
+    document.getElementById("stepsJsonInput").value = JSON.stringify(steps);
+  });
+
+  selectStep(0);
+})();
+</script>
+{% endblock %}

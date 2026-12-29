@@ -5,10 +5,11 @@ __pycache__/
 .edge-*/
 .dsh-office-*/
 .acl-recovery/
-skillbridge/data/*.db
+skillbridge/data/
 dist*/
 build/*
 !build/SkillBridge.spec
+!build/generate_demo_svgs.py
 *.zip
 *.pptx
 *.pdf

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" width="400" height="720">
+  <defs>
+    <filter id="softShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1c1917" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect width="400" height="720" fill="#ededed"/>
+  <!-- Status bar -->
+  <rect width="400" height="36" fill="#ffffff"/>
+  <text x="22" y="23" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#18181b">09:41</text>
+  <text x="378" y="23" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#71717a">5G  86%</text>
+  <!-- Navigation bar -->
+  <rect y="36" width="400" height="50" fill="#ffffff"/>
+  <line x1="0" y1="86" x2="400" y2="86" stroke="#e4e4e7" stroke-width="1"/>
+  <text x="200" y="67" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16.5" font-weight="600" fill="#18181b">家人聊天</text>
+  <text x="20" y="67" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#52525b">返回</text>
+  <text x="380" y="66" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a1a1aa">示例界面</text>
+  
+  <rect x="24" y="114" width="268" height="54" rx="10" fill="#ffffff"/>
+  <text x="40" y="146" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#18181b">妈，点展开面板里的“位置”就行</text>
+
+  <rect x="0" y="384" width="400" height="54" fill="#f7f7f7"/>
+  <line x1="0" y1="384" x2="400" y2="384" stroke="#e4e4e7"/>
+  <rect x="56" y="394" width="246" height="34" rx="6" fill="#ffffff" stroke="#e4e4e7"/>
+  <circle cx="362" cy="411" r="15" fill="#e4e4e7"/>
+  <text x="362" y="417" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18" fill="#18181b">+</text>
+
+  <rect x="0" y="438" width="400" height="282" fill="#f4f4f5"/>
+  <rect x="22" y="456" width="76" height="76" rx="16" fill="#ffffff"/>
+  <text x="60" y="500" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15" font-weight="600" fill="#52525b">相册</text>
+  <text x="60" y="548" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#71717a">相册</text>
+
+  <rect x="114" y="456" width="76" height="76" rx="16" fill="#ffffff"/>
+  <text x="152" y="500" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15" font-weight="600" fill="#52525b">拍摄</text>
+  <text x="152" y="548" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#71717a">拍摄</text>
+
+  <rect x="206" y="456" width="76" height="76" rx="16" fill="#ffffff"/>
+  <text x="244" y="500" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15" font-weight="600" fill="#52525b">视频</text>
+  <text x="244" y="548" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#71717a">视频通话</text>
+
+  <!-- Target: 位置 [0.74, 0.62, 0.21, 0.15] -->
+  <rect x="298" y="456" width="76" height="76" rx="16" fill="#ffffff" stroke="#1f513f" stroke-width="1.8"/>
+  <circle cx="336" cy="494" r="14" fill="#e9f2ee" stroke="#1f513f" stroke-width="2"/>
+  <circle cx="336" cy="494" r="4.5" fill="#1f513f"/>
+  <text x="336" y="548" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" font-weight="700" fill="#1f513f">位置</text>
+
+  <!-- Trap: 红包 & 转账 [0.05, 0.79, 0.42, 0.15] -->
+  <rect x="22" y="574" width="76" height="76" rx="16" fill="#fff5f5" stroke="#fecaca"/>
+  <text x="60" y="618" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15" font-weight="600" fill="#b91c1c">红包</text>
+  <text x="60" y="666" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#b91c1c">红包</text>
+
+  <rect x="114" y="574" width="76" height="76" rx="16" fill="#fff5f5" stroke="#fecaca"/>
+  <text x="152" y="618" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15" font-weight="600" fill="#b91c1c">转账</text>
+  <text x="152" y="666" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#b91c1c">转账</text>
+
+  <rect x="206" y="574" width="76" height="76" rx="16" fill="#ffffff"/>
+  <text x="244" y="618" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15" font-weight="600" fill="#52525b">文件</text>
+  <text x="244" y="666" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#71717a">文件</text>
+
+</svg>

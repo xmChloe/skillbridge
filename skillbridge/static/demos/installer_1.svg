@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+  <defs>
+    <filter id="winShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#18181b" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="720" height="460" fill="#eae8e3"/>
+  <rect x="20" y="18" width="680" height="424" rx="12" fill="#ffffff" stroke="#d6d3d1" filter="url(#winShadow)"/>
+  <path d="M20 30 Q20 18 32 18 L688 18 Q700 18 700 30 L700 54 L20 54 Z" fill="#f5f5f4"/>
+  <line x1="20" y1="54" x2="700" y2="54" stroke="#e7e5e4"/>
+  <text x="38" y="40" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#292524">常用压缩工具 安装向导</text>
+  <text x="680" y="40" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a8a29e">示例界面</text>
+  
+  <text x="360" y="114" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="22" font-weight="700" fill="#18181b">欢迎安装 常用压缩工具</text>
+  <text x="360" y="144" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" fill="#71717a">轻巧解压缩工具 · 安装前建议核对右下角选项</text>
+
+  <!-- Trap [0.24, 0.44, 0.52, 0.16] -->
+  <rect x="173" y="202" width="374" height="72" rx="36" fill="#22a06b" filter="url(#winShadow)"/>
+  <text x="360" y="245" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="20" font-weight="700" fill="#ffffff">极速一键安装</text>
+  <text x="360" y="296" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#a1a1aa">点击极速安装将默认附带安装合作推荐软件并更改浏览器首页</text>
+
+  <line x1="48" y1="350" x2="672" y2="350" stroke="#f4f4f5"/>
+  <text x="56" y="392" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#a1a1aa">[已选] 已阅读并同意软件许可协议</text>
+
+  <!-- Target [0.72, 0.80, 0.22, 0.10] -->
+  <rect x="518" y="368" width="154" height="42" rx="8" fill="#fafaf9" stroke="#a8a29e" stroke-width="1.2"/>
+  <text x="595" y="394" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#44403c">自定义安装</text>
+
+</svg>

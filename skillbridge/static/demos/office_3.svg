@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+  <defs>
+    <filter id="winShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#18181b" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="720" height="460" fill="#eae8e3"/>
+  <rect x="20" y="18" width="680" height="424" rx="12" fill="#ffffff" stroke="#d6d3d1" filter="url(#winShadow)"/>
+  <path d="M20 30 Q20 18 32 18 L688 18 Q700 18 700 30 L700 54 L20 54 Z" fill="#f5f5f4"/>
+  <line x1="20" y1="54" x2="700" y2="54" stroke="#e7e5e4"/>
+  <text x="38" y="40" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#292524">另存为 · 选择保存位置</text>
+  <text x="680" y="40" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a8a29e">示例界面</text>
+  
+  <!-- Left sidebar folders -->
+  <rect x="20" y="54" width="196" height="388" fill="#f5f5f4"/>
+  <line x1="216" y1="54" x2="216" y2="442" stroke="#e4e4e7"/>
+  <text x="40" y="88" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" font-weight="600" fill="#71717a">保存位置</text>
+
+  <rect x="32" y="104" width="172" height="44" rx="8" fill="#e9f2ee" stroke="#1f513f" stroke-width="1.5"/>
+  <text x="48" y="131" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="700" fill="#1f513f">桌面 / 工作资料（已选）</text>
+
+  <rect x="32" y="162" width="172" height="40" rx="8" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="48" y="187" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">文档</text>
+
+  <!-- Trap: System Temp C drive [0.04, 0.54, 0.25, 0.12] => x=29, y=248, w=180, h=55 -->
+  <rect x="32" y="250" width="172" height="52" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="48" y="273" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" font-weight="600" fill="#b91c1c">C:\Temp 系统临时目录</text>
+  <text x="48" y="292" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="10.5" fill="#dc2626">存这里以后很难找到</text>
+
+  <!-- Right file panel -->
+  <text x="242" y="92" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#71717a">当前文件夹：桌面 &gt; 工作资料</text>
+  <rect x="242" y="108" width="430" height="156" rx="8" fill="#fafaf9" stroke="#e4e4e7"/>
+  <text x="262" y="142" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">已存文件：12月排班表.docx</text>
+  <text x="262" y="172" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">已存文件：联系方式清单.docx</text>
+  <text x="262" y="218" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="#1f513f">提示：文件夹已选好，核对文件名后直接点右下角【保存】</text>
+
+  <text x="242" y="302" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#27272a">文件名：</text>
+  <rect x="308" y="278" width="364" height="36" rx="6" fill="#ffffff" stroke="#a8a29e"/>
+  <text x="322" y="301" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" fill="#18181b">本周工作交接记录.docx</text>
+
+  <!-- Trap: 取消 [0.63, 0.78, 0.13, 0.10] => x=454, y=359, w=94, h=46 -->
+  <rect x="456" y="362" width="90" height="42" rx="8" fill="#f5f5f4" stroke="#d6d3d1"/>
+  <text x="501" y="388" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#52525b">取消</text>
+
+  <!-- Target: 保存 [0.78, 0.78, 0.16, 0.10] => x=562, y=359, w=115, h=46 -->
+  <rect x="562" y="362" width="110" height="42" rx="8" fill="#1f513f" filter="url(#winShadow)"/>
+  <text x="617" y="388" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15" font-weight="700" fill="#ffffff">保存</text>
+
+</svg>
