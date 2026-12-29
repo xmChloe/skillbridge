@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" width="400" height="720">
+  <defs>
+    <filter id="softShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1c1917" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect width="400" height="720" fill="#f5f5f5"/>
+  <!-- Status bar -->
+  <rect width="400" height="36" fill="#ffffff"/>
+  <text x="22" y="23" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#18181b">09:41</text>
+  <text x="378" y="23" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#71717a">5G  86%</text>
+  <!-- Navigation bar -->
+  <rect y="36" width="400" height="50" fill="#ffffff"/>
+  <line x1="0" y1="86" x2="400" y2="86" stroke="#e4e4e7" stroke-width="1"/>
+  <text x="200" y="67" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16.5" font-weight="600" fill="#18181b">确认预约信息</text>
+  <text x="20" y="67" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#52525b">返回</text>
+  <text x="380" y="66" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a1a1aa">示例界面</text>
+  
+  <rect x="24" y="108" width="352" height="270" rx="14" fill="#ffffff" filter="url(#softShadow)"/>
+  <text x="44" y="142" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#18181b">挂号单详情</text>
+  <line x1="44" y1="158" x2="356" y2="158" stroke="#f4f4f5"/>
+  <text x="44" y="192" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#71717a">就诊科室</text>
+  <text x="356" y="192" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14.5" font-weight="600" fill="#18181b">普通内科门诊</text>
+  <text x="44" y="230" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#71717a">就诊时段</text>
+  <text x="356" y="230" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14.5" font-weight="600" fill="#18181b">明天 上午 09:00-09:30</text>
+  <text x="44" y="268" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#71717a">就诊人</text>
+  <text x="356" y="268" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14.5" font-weight="600" fill="#18181b">示例就诊人（已绑卡）</text>
+  <text x="44" y="306" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#71717a">医事服务费</text>
+  <text x="356" y="306" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#1f513f">15.00 元</text>
+  <text x="44" y="350" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#527968">到院取号后再扣费，无需额外购买附加险</text>
+
+  <!-- Trap [0.08, 0.66, 0.84, 0.09] -->
+  <rect x="32" y="475" width="336" height="65" rx="12" fill="#fefce8" stroke="#e5c158" stroke-width="1.5"/>
+  <text x="50" y="503" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#854d0e">顺便开通“安心医疗险” 29元/月</text>
+  <text x="50" y="525" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#a16207">勾选后将每月自动扣费（非必选）</text>
+
+  <!-- Target [0.10, 0.82, 0.80, 0.10] -->
+  <rect x="40" y="590" width="320" height="70" rx="35" fill="#1f513f" filter="url(#softShadow)"/>
+  <text x="200" y="632" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#ffffff">确认提交预约</text>
+
+</svg>

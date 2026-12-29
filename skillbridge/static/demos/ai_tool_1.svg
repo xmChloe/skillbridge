@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+  <defs>
+    <filter id="winShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#18181b" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="720" height="460" fill="#eae8e3"/>
+  <rect x="20" y="18" width="680" height="424" rx="12" fill="#ffffff" stroke="#d6d3d1" filter="url(#winShadow)"/>
+  <path d="M20 30 Q20 18 32 18 L688 18 Q700 18 700 30 L700 54 L20 54 Z" fill="#f5f5f4"/>
+  <line x1="20" y1="54" x2="700" y2="54" stroke="#e7e5e4"/>
+  <text x="38" y="40" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#292524">AI 开发者控制台（账号与密钥配置示例）</text>
+  <text x="680" y="40" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a8a29e">示例界面</text>
+  
+  <!-- Left sidebar -->
+  <rect x="20" y="54" width="204" height="388" fill="#f5f5f4"/>
+  <line x1="224" y1="54" x2="224" y2="442" stroke="#e4e4e7"/>
+  <text x="42" y="90" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" font-weight="600" fill="#71717a">WORKSPACE SETTINGS</text>
+
+  <rect x="34" y="106" width="174" height="42" rx="8" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="50" y="132" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">Profile / 个人资料</text>
+
+  <!-- Target: API Keys [0.05, 0.36, 0.24, 0.12] => x=36, y=166, w=173, h=55 -->
+  <rect x="34" y="166" width="174" height="52" rx="8" fill="#e9f2ee" stroke="#1f513f" stroke-width="1.8"/>
+  <text x="50" y="191" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="700" fill="#1f513f">API Keys / 密钥管理</text>
+  <text x="50" y="209" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#527968">配置命令行与桌面工具</text>
+
+  <rect x="34" y="234" width="174" height="42" rx="8" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="50" y="260" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">Usage / 用量统计</text>
+
+  <!-- Trap: Delete Account [0.05, 0.72, 0.24, 0.11] => x=36, y=331, w=173, h=51 -->
+  <rect x="34" y="332" width="174" height="48" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="50" y="361" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#b91c1c">Delete Account / 注销</text>
+
+  <!-- Right main area -->
+  <text x="252" y="96" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#18181b">欢迎使用 AI 工具控制台</text>
+  <text x="252" y="124" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#71717a">要在本地电脑运行命令行工具（如 Codex 等），需先获取访问密钥。</text>
+
+  <!-- Trap: Upgrade Enterprise [0.64, 0.20, 0.30, 0.13] => x=461, y=92, w=216, h=60 -->
+  <rect x="462" y="148" width="212" height="58" rx="10" fill="#fffaf0" stroke="#e5a96b" stroke-width="1.4"/>
+  <text x="480" y="175" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="700" fill="#9a3412">Upgrade Enterprise 订阅</text>
+  <text x="480" y="195" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#92400e">企业付费套餐（个人学习无需点）</text>
+
+  <rect x="252" y="232" width="422" height="148" rx="10" fill="#fafaf9" stroke="#e4e4e7"/>
+  <text x="274" y="268" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" font-weight="600" fill="#27272a">入门配置三步走</text>
+  <text x="274" y="298" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">1. 在左侧菜单找到 API Keys / 密钥管理</text>
+  <text x="274" y="324" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">2. 新建并及时复制密钥（通常仅展示一次）</text>
+  <text x="274" y="350" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">3. 保存到本机环境变量，切勿上传到公开仓库</text>
+
+</svg>

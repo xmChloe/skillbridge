@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}真实误点热力图：{{ drill.title }} · SkillBridge{% endblock %}
+{% block content %}
+<a class="crumb" href="/drills/{{ drill.id }}/play">← BACK / 返回演练</a>
+
+<section class="page-bar reveal">
+  <div>
+    <div class="stamp-row" style="margin-bottom:10px;">
+      <span class="stamp stamp-cat">{{ CATEGORIES[drill.category] }}</span>
+      {% if drill.is_sample %}<span class="stamp stamp-sample">示例演练</span>{% endif %}
+      <span class="stamp">点击热力分析</span>
+    </div>
+    <h1>真实误点热力图</h1>
+    <p class="sub">{{ drill.title }}</p>
+  </div>
+  <div class="stamp-row">
+    <a class="btn btn-primary btn-small" href="/drills/{{ drill.id }}/play">进入演练</a>
+    <a class="btn btn-ghost btn-small" href="/drills/{{ drill.id }}/play?mode=exam">独立自测</a>
+  </div>
+</section>
+
+<div class="metric-strip reveal reveal-d1" style="background:var(--surface);border:1px solid var(--rule);margin-top:0;margin-bottom:28px;">
+  <div class="metric-cell">
+    <strong>{{ report.stats.total_runs }}</strong>
+    <span>完成演练次数</span>
+  </div>
+  <div class="metric-cell">
+    <strong>{% if report.stats.pass_rate is not none %}{{ report.stats.pass_rate }}%{% else %}—{% endif %}</strong>
+    <span>总体通关率</span>
+  </div>
+  <div class="metric-cell">
+    <strong>{% if report.stats.exam_pass_rate is not none %}{{ report.stats.exam_pass_rate }}%{% else %}—{% endif %}</strong>
+    <span>独立自测通关率</span>
+  </div>
+  <div class="metric-cell">
+    <strong style="color:var(--vermilion);">{{ report.stats.trap_clicks }}</strong>
+    <span>易错区拦截次数</span>
+  </div>
+</div>
+
+{% if report.stats.total_clicks == 0 %}
+  <div class="empty-editorial reveal reveal-d2">
+    <h3>当前尚无真实点击记录</h3>
+    <p class="sub" style="margin-bottom:18px;">完成一次模拟演练后，此处将按步骤呈现每次点击的位置散点与高频误点排行。</p>
+    <a class="btn btn-primary btn-small" href="/drills/{{ drill.id }}/play">开始一次演练</a>
+  </div>
+{% endif %}
+
+{% if report.top_traps %}
+  <section class="sheet-box" style="margin-bottom:28px;">
+    <h2>高频误点统计</h2>
+    <div class="ledger" style="margin-top:10px;">
+      {% for item in report.top_traps %}
+        <div class="ledger-row">
+          <span style="font-weight:600;color:var(--vermilion);">{{ item.label }}</span>
+          <span class="mono small" style="color:var(--vermilion);">误点 {{ item.count }} 次</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<div>
+  {% for step in report.steps %}
+    <article class="spread-row">
+      <div class="catalog-idx">{{ "%02d"|format(loop.index) }}</div>
+
+      <div class="overlay-stage {% if drill.category == 'phone' %}phone-cap{% else %}wide-cap{% endif %}">
+        <img src="{{ step.image_path }}" alt="{{ step.title }}">
+        <div class="zone-box target" style="left:{{ step.target.x * 100 }}%;top:{{ step.target.y * 100 }}%;width:{{ step.target.w * 100 }}%;height:{{ step.target.h * 100 }}%;">
+          正确区
+        </div>
+        {% for trap in step.traps %}
+          <div class="zone-box trap" style="left:{{ trap.x * 100 }}%;top:{{ trap.y * 100 }}%;width:{{ trap.w * 100 }}%;height:{{ trap.h * 100 }}%;">
+            {{ trap.label }}
+          </div>
+        {% endfor %}
+        {% for pt in step.points %}
+          <span class="heat-dot {{ pt.outcome }}"
+                style="left:{{ pt.x * 100 }}%;top:{{ pt.y * 100 }}%;"
+                title="结果：{{ pt.outcome }}{% if pt.trap_label %}（{{ pt.trap_label }}）{% endif %} · 坐标 ({{ (pt.x * 100)|round(1) }}%, {{ (pt.y * 100)|round(1) }}%)"></span>
+        {% endfor %}
+      </div>
+
+      <div>
+        <h2>{{ step.title }}</h2>
+        <div class="stamp-row" style="margin-bottom:14px;">
+          <span class="stamp stamp-pine">命中 {{ step.hits }}</span>
+          <span class="stamp stamp-sample">踩坑 {{ step.trap_hits }}</span>
+          <span class="stamp">空白误触 {{ step.misses }}</span>
+        </div>
+        <p class="small muted" style="margin-bottom:12px;">
+          图例：<strong style="color:var(--pine);">绿点</strong> 正确命中 /
+          <strong style="color:var(--vermilion);">红点</strong> 误点易错区 /
+          <strong style="color:var(--ochre);">黄点</strong> 空白误触
+        </p>
+        {% if step.total == 0 %}
+          <p class="muted">本步骤暂无点击记录。</p>
+        {% else %}
+          <p>
+            本步骤共记录 <strong>{{ step.total }}</strong> 次点击，其中易错区误点占比
+            <strong class="mono">{{ (step.trap_hits * 100 / step.total)|round(1) }}%</strong>。
+          </p>
+        {% endif %}
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

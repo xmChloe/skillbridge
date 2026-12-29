@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" width="400" height="720">
+  <defs>
+    <filter id="softShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1c1917" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect width="400" height="720" fill="#ededed"/>
+  <!-- Status bar -->
+  <rect width="400" height="36" fill="#ffffff"/>
+  <text x="22" y="23" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#18181b">09:41</text>
+  <text x="378" y="23" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#71717a">5G  86%</text>
+  <!-- Navigation bar -->
+  <rect y="36" width="400" height="50" fill="#ffffff"/>
+  <line x1="0" y1="86" x2="400" y2="86" stroke="#e4e4e7" stroke-width="1"/>
+  <text x="200" y="67" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16.5" font-weight="600" fill="#18181b">家人聊天</text>
+  <text x="20" y="67" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#52525b">返回</text>
+  <text x="380" y="66" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a1a1aa">示例界面</text>
+  
+  <rect x="24" y="114" width="268" height="68" rx="10" fill="#ffffff" filter="url(#softShadow)"/>
+  <text x="40" y="142" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#18181b">妈，您现在走到公园哪边了？</text>
+  <text x="40" y="165" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#18181b">发个实时位置给我，我去接您。</text>
+
+  <rect x="128" y="206" width="248" height="50" rx="10" fill="#95ec69"/>
+  <text x="146" y="236" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#18181b">好，我这就点右下角加号发给你</text>
+
+  <!-- Bottom input bar -->
+  <rect x="0" y="632" width="400" height="88" fill="#f7f7f7"/>
+  <line x1="0" y1="632" x2="400" y2="632" stroke="#e4e4e7"/>
+
+  <!-- Trap: Voice icon [0.03, 0.89, 0.12, 0.08] -->
+  <circle cx="36" cy="670" r="21" fill="#ffffff" stroke="#a1a1aa" stroke-width="1.5"/>
+  <text x="36" y="675" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" font-weight="600" fill="#52525b">语音</text>
+
+  <rect x="70" y="646" width="206" height="48" rx="8" fill="#ffffff" stroke="#e4e4e7"/>
+  <text x="84" y="675" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#a1a1aa">输入聊天文字...</text>
+
+  <circle cx="304" cy="670" r="20" fill="#ffffff" stroke="#d4d4d8"/>
+  <text x="304" y="675" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#71717a">表情</text>
+
+  <!-- Target: Plus button [0.84, 0.89, 0.13, 0.08] -->
+  <circle cx="362" cy="670" r="22" fill="#ffffff" stroke="#18181b" stroke-width="2"/>
+  <line x1="352" y1="670" x2="372" y2="670" stroke="#18181b" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="362" y1="660" x2="362" y2="680" stroke="#18181b" stroke-width="2.4" stroke-linecap="round"/>
+
+</svg>

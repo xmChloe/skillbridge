@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
-"""SkillBridge 微课互学系统 · a small WSGI app for a solo course project."""
+"""SkillBridge 2.0 零风险操作模拟演练台 · WSGI app."""
 
 from __future__ import annotations
 
+import json
 import mimetypes
 import os
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -19,8 +21,9 @@ from urllib.parse import parse_qs, quote
 from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
 
-from . import auth, db
+from . import auth, db, media
 
 if getattr(sys, "frozen", False):
     APP_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "skillbridge"
@@ -35,24 +38,49 @@ env = Environment(
 )
 env.filters["date_only"] = lambda value: (value or "")[:10]
 env.filters["tags"] = lambda value: [t.strip() for t in (value or "").split(",") if t.strip()]
-env.filters["steps"] = lambda value: [line.strip() for line in (value or "").splitlines() if line.strip()]
+def _tojson_safe(value) -> Markup:
+    encoded = (
+        json.dumps(value, ensure_ascii=False)
+        .replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+    )
+    return Markup(encoded)
+
+
+env.filters["tojson_safe"] = _tojson_safe
 
 CATEGORIES = {
-    "digital": "数字技能",
-    "craft": "生活手艺",
+    "phone": "手机日常",
+    "office": "电脑办公入门",
+    "appliance": "硬件与设备面板",
+    "campus": "AI 与前沿软件",
 }
-BADGES = {
-    "first_teach": ("初次开课", "发布了第一门微课"),
-    "first_learn": ("学有所成", "完成了第一门微课"),
-    "both_sides": ("教学相长", "既教过，也学过"),
-    "well_received": ("好评老师", "收到 3 个以上反馈，平均清晰度 ≥ 4.5"),
-}
-STATUS_LABELS = {
-    "started": "学习中",
-    "submitted": "待反馈",
-    "completed": "已完成",
-}
-env.globals.update(CATEGORIES=CATEGORIES, BADGES=BADGES, STATUS_LABELS=STATUS_LABELS)
+BUILTIN_BACKDROPS = [
+    ("/static/demos/office_1.svg", "示例底图：电脑桌面入门"),
+    ("/static/demos/office_2.svg", "示例底图：文档编辑与保存"),
+    ("/static/demos/office_3.svg", "示例底图：另存为文件夹"),
+    ("/static/demos/ai_tool_1.svg", "示例底图：AI 控制台密钥入口"),
+    ("/static/demos/ai_tool_2.svg", "示例底图：复制访问密钥"),
+    ("/static/demos/ai_tool_3.svg", "示例底图：本机环境变量配置"),
+    ("/static/demos/hi3861_1.svg", "示例底图：Hi3861 热点 2.4GHz 设置"),
+    ("/static/demos/hi3861_2.svg", "示例底图：IoTDA MQTT 1883 端口"),
+    ("/static/demos/hi3861_3.svg", "示例底图：Hi3861 开发板 NFC 线圈"),
+    ("/static/demos/hi3861_4.svg", "示例底图：Hi3861 烧录复位按键"),
+    ("/static/demos/hospital_1.svg", "示例底图：医院公众号首页"),
+    ("/static/demos/hospital_2.svg", "示例底图：就医服务大厅"),
+    ("/static/demos/hospital_3.svg", "示例底图：挂号确认页"),
+    ("/static/demos/wechat_1.svg", "示例底图：微信聊天页"),
+    ("/static/demos/wechat_2.svg", "示例底图：微信加号面板"),
+    ("/static/demos/wechat_3.svg", "示例底图：微信位置选择"),
+    ("/static/demos/washer_1.svg", "示例底图：洗衣机面板（未开机）"),
+    ("/static/demos/washer_2.svg", "示例底图：洗衣机面板（已开机）"),
+    ("/static/demos/washer_3.svg", "示例底图：洗衣机已选标准洗"),
+    ("/static/demos/installer_1.svg", "示例底图：软件安装首页"),
+    ("/static/demos/installer_2.svg", "示例底图：自定义安装选项"),
+    ("/static/demos/installer_3.svg", "示例底图：纯净安装确认"),
+]
+env.globals.update(CATEGORIES=CATEGORIES, BUILTIN_BACKDROPS=BUILTIN_BACKDROPS)
 
 
 # ---------------------------------------------------------------------------
@@ -62,11 +90,15 @@ env.globals.update(CATEGORIES=CATEGORIES, BADGES=BADGES, STATUS_LABELS=STATUS_LA
 def render(template: str, ctx: dict, status: int = 200, **kwargs):
     context = dict(ctx)
     context.update(kwargs)
-    context["BADGES"] = BADGES
     context["CATEGORIES"] = CATEGORIES
-    context["STATUS_LABELS"] = STATUS_LABELS
+    context["BUILTIN_BACKDROPS"] = BUILTIN_BACKDROPS
     html = env.get_template(template).render(**context)
     return status, [("Content-Type", "text/html; charset=utf-8")], html.encode("utf-8")
+
+
+def json_response(payload: dict, status: int = 200):
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    return status, [("Content-Type", "application/json; charset=utf-8")], body
 
 
 def redirect(location: str, extra_headers=None):
@@ -77,6 +109,9 @@ def redirect(location: str, extra_headers=None):
 
 
 def parse_form(environ) -> dict:
+    ct = (environ.get("CONTENT_TYPE") or "").lower()
+    if "application/json" in ct or "multipart/form-data" in ct:
+        return {}
     try:
         length = int(environ.get("CONTENT_LENGTH") or 0)
     except ValueError:
@@ -86,6 +121,21 @@ def parse_form(environ) -> dict:
     raw = environ["wsgi.input"].read(length)
     data = parse_qs(raw.decode("utf-8", errors="replace"), keep_blank_values=True)
     return {key: values[0] for key, values in data.items()}
+
+
+def parse_json_body(environ) -> dict:
+    try:
+        length = int(environ.get("CONTENT_LENGTH") or 0)
+    except ValueError:
+        length = 0
+    if length <= 0 or length > 2_000_000:
+        return {}
+    raw = environ["wsgi.input"].read(length)
+    try:
+        parsed = json.loads(raw.decode("utf-8", errors="replace"))
+        return parsed if isinstance(parsed, dict) else {}
+    except ValueError:
+        return {}
 
 
 def q1(query: dict, key: str, default: str = "") -> str:
@@ -103,7 +153,7 @@ def normalize_tags(value: str) -> str:
     return ",".join(seen[:8])
 
 
-def as_int(value, default=0) -> int:
+def as_int(value, default: int = 0) -> int:
     try:
         return int(value)
     except (TypeError, ValueError):
@@ -127,7 +177,7 @@ def load_user(conn, environ):
         return None
     row = conn.execute(
         """SELECT s.token AS session_token, s.csrf_token, s.expires_at,
-                  u.id, u.name, u.teach_tags, u.learn_tags,
+                  u.id, u.name, u.bio, u.is_sample,
                   c.code AS course_code, c.name AS course_name
            FROM sessions s
            JOIN users u ON u.id = s.user_id
@@ -161,552 +211,670 @@ def require_login(ctx: dict):
     return None
 
 
-def csrf_ok(ctx: dict, form: dict) -> bool:
-    return bool(ctx["user"]) and form.get("csrf") == ctx["user"]["csrf_token"]
+def csrf_ok(ctx: dict, form: dict, environ=None) -> bool:
+    if not ctx["user"]:
+        return False
+    token = form.get("csrf", "") if form else ""
+    if not token and environ is not None:
+        token = environ.get("HTTP_X_CSRF_TOKEN", "")
+    return bool(token) and token == ctx["user"]["csrf_token"]
 
 
 # ---------------------------------------------------------------------------
-# Small data helpers
+# Data helpers
 # ---------------------------------------------------------------------------
 
-def lesson_view(conn, row):
-    data = dict(row)
-    data["tags_list"] = [t.strip() for t in (data.get("tags") or "").split(",") if t.strip()]
-    data["steps_list"] = [line.strip() for line in (data.get("steps") or "").splitlines() if line.strip()]
-    stats = conn.execute(
-        """SELECT COUNT(DISTINCT lr.id) AS completed,
-                  AVG(f.clarity) AS avg_clarity
-           FROM learning_records lr
-           LEFT JOIN feedbacks f ON f.learning_id = lr.id
-           WHERE lr.lesson_id = ? AND lr.status = 'completed'""",
-        (data["id"],),
-    ).fetchone()
-    data["completed_count"] = stats["completed"] or 0
-    data["avg_clarity"] = stats["avg_clarity"]
-    return data
-
-
-def fetch_lesson(conn, lesson_id: int):
+def fetch_drill_full(conn, drill_id: int, user_id=None):
     row = conn.execute(
-        """SELECT l.*, u.name AS author_name
-           FROM lessons l
-           JOIN users u ON u.id = l.author_id
-           WHERE l.id = ?""",
-        (lesson_id,),
+        """SELECT d.*, u.name AS author_name, u.is_sample AS author_is_sample
+           FROM drills d
+           JOIN users u ON u.id = d.author_id
+           WHERE d.id = ?""",
+        (drill_id,),
     ).fetchone()
-    return lesson_view(conn, row) if row else None
+    if not row:
+        return None
+    drill = dict(row)
+    drill["tags_list"] = [t.strip() for t in (drill.get("tags") or "").split(",") if t.strip()]
+    if drill["bilibili_bvid"]:
+        parsed = media.parse_bilibili(
+            f"https://www.bilibili.com/video/{drill['bilibili_bvid']}?p={drill['bilibili_p']}&t={drill['bilibili_t']}"
+        )
+        drill["bilibili_embed"] = parsed["embed_url"]
+        drill["bilibili_watch"] = parsed["watch_url"]
+    else:
+        drill["bilibili_embed"] = ""
+        drill["bilibili_watch"] = ""
 
-
-def badge_list(conn, user_id: int):
-    rows = conn.execute(
-        "SELECT badge FROM badges WHERE user_id = ? ORDER BY created_at ASC",
-        (user_id,),
+    steps = []
+    step_rows = conn.execute(
+        "SELECT * FROM drill_steps WHERE drill_id = ? ORDER BY step_order ASC",
+        (drill_id,),
     ).fetchall()
-    result = []
-    for row in rows:
-        key = row["badge"]
-        label, description = BADGES.get(key, (key, ""))
-        result.append({"key": key, "label": label, "description": description})
-    return result
+    for sr in step_rows:
+        step = dict(sr)
+        step["traps"] = media.parse_traps_json(step.get("traps_json", "[]"))
+        steps.append(step)
+    drill["steps"] = steps
+    drill["step_count"] = len(steps)
+    drill["trap_count"] = sum(len(s["traps"]) for s in steps)
+
+    tips = [
+        dict(tr)
+        for tr in conn.execute(
+            """SELECT t.*, u.name AS author_name, s.step_order, s.title AS step_title
+               FROM step_tips t
+               JOIN users u ON u.id = t.author_id
+               JOIN drill_steps s ON s.id = t.step_id
+               WHERE t.drill_id = ?
+               ORDER BY t.helpful_count DESC, t.id DESC""",
+            (drill_id,),
+        ).fetchall()
+    ]
+    voted_ids = set()
+    if user_id:
+        voted_ids = {
+            r["tip_id"]
+            for r in conn.execute(
+                "SELECT tip_id FROM tip_votes WHERE user_id = ?", (user_id,)
+            ).fetchall()
+        }
+    for tip in tips:
+        tip["voted"] = tip["id"] in voted_ids
+    drill["tips"] = tips
+    drill["stats"] = db.get_drill_stats(conn, drill_id)
+    return drill
+
+
+def safe_image_path(raw: str) -> str:
+    value = (raw or "").strip()
+    if value.startswith("/static/demos/") or value.startswith("/uploads/"):
+        if ".." not in value and "\\" not in value:
+            return value
+    return ""
 
 
 # ---------------------------------------------------------------------------
-# Pages
+# Public Pages (No login needed to browse, practice, view cards, or inspect heatmaps)
 # ---------------------------------------------------------------------------
 
-def page_dashboard(conn, ctx, form, query):
-    user = ctx["user"]
-    if not user:
-        return require_login(ctx)
-
-    published = conn.execute(
-        "SELECT COUNT(*) AS n FROM lessons WHERE author_id = ? AND status = 'published'",
-        (user["id"],),
-    ).fetchone()["n"]
-    learned = conn.execute(
-        "SELECT COUNT(*) AS n FROM learning_records WHERE learner_id = ? AND status = 'completed'",
-        (user["id"],),
-    ).fetchone()["n"]
-    received = conn.execute(
-        "SELECT COUNT(*) AS n FROM feedbacks WHERE teacher_id = ?",
-        (user["id"],),
-    ).fetchone()["n"]
-    badges = badge_list(conn, user["id"])
-
-    continuing = [
-        dict(row)
-        for row in conn.execute(
-            """SELECT lr.id, lr.status, lr.started_at, l.id AS lesson_id,
-                      l.title, l.category
-               FROM learning_records lr
-               JOIN lessons l ON l.id = lr.lesson_id
-               WHERE lr.learner_id = ? AND lr.status IN ('started', 'submitted')
-               ORDER BY lr.started_at DESC LIMIT 3""",
-            (user["id"],),
-        ).fetchall()
-    ]
-    pending = [
-        dict(row)
-        for row in conn.execute(
-            """SELECT lr.id, lr.submitted_at, l.title, u.name AS learner_name
-               FROM learning_records lr
-               JOIN lessons l ON l.id = lr.lesson_id
-               JOIN users u ON u.id = lr.learner_id
-               WHERE l.author_id = ? AND lr.status = 'submitted'
-               ORDER BY lr.submitted_at DESC LIMIT 3""",
-            (user["id"],),
-        ).fetchall()
-    ]
-    recommended = [
-        lesson_view(conn, row)
-        for row in conn.execute(
-            """SELECT l.*, u.name AS author_name
-               FROM lessons l
-               JOIN users u ON u.id = l.author_id
-               WHERE l.status = 'published'
-                 AND l.author_id != ?
-                 AND l.id NOT IN (SELECT lesson_id FROM learning_records WHERE learner_id = ?)
-               ORDER BY l.created_at DESC LIMIT 3""",
-            (user["id"], user["id"]),
-        ).fetchall()
-    ]
-    my_lessons = [
-        lesson_view(conn, row)
-        for row in conn.execute(
-            """SELECT l.*, u.name AS author_name
-               FROM lessons l JOIN users u ON u.id = l.author_id
-               WHERE l.author_id = ?
-               ORDER BY l.created_at DESC LIMIT 3""",
-            (user["id"],),
-        ).fetchall()
-    ]
-
-    return render(
-        "dashboard.html",
-        ctx,
-        stats={
-            "published": published,
-            "learned": learned,
-            "received": received,
-            "badges": len(badges),
-        },
-        continuing=continuing,
-        pending=pending,
-        recommended=recommended,
-        my_lessons=my_lessons,
-        badges=badges,
-    )
-
-
-def page_lessons(conn, ctx, form, query):
+def page_home(conn, ctx, form, query):
     q = q1(query, "q").strip()
     category = q1(query, "category").strip()
-    tag = q1(query, "tag").strip()
 
-    sql = """SELECT l.*, u.name AS author_name,
-                    (SELECT COUNT(*) FROM learning_records lr
-                     WHERE lr.lesson_id = l.id AND lr.status = 'completed') AS completed_count,
-                    (SELECT AVG(f.clarity) FROM feedbacks f
-                     JOIN learning_records lr ON lr.id = f.learning_id
-                     WHERE lr.lesson_id = l.id) AS avg_clarity
-             FROM lessons l JOIN users u ON u.id = l.author_id
-             WHERE l.status = 'published'"""
+    sql = """SELECT d.*, u.name AS author_name,
+                    (SELECT COUNT(*) FROM drill_steps s WHERE s.drill_id = d.id) AS step_count
+             FROM drills d
+             JOIN users u ON u.id = d.author_id
+             WHERE 1=1"""
     params = []
     if category in CATEGORIES:
-        sql += " AND l.category = ?"
+        sql += " AND d.category = ?"
         params.append(category)
     if q:
-        sql += " AND (l.title LIKE ? OR l.goal LIKE ? OR l.tags LIKE ? OR u.name LIKE ?)"
+        sql += " AND (d.title LIKE ? OR d.summary LIKE ? OR d.tags LIKE ? OR d.audience LIKE ? OR u.name LIKE ?)"
         like = f"%{q}%"
-        params.extend([like, like, like, like])
-    if tag:
-        sql += " AND l.tags LIKE ?"
-        params.append(f"%{tag}%")
-    sql += " ORDER BY l.created_at DESC"
+        params.extend([like, like, like, like, like])
+    sql += " ORDER BY d.is_sample ASC, d.created_at DESC, d.id ASC"
 
-    rows = conn.execute(sql, params).fetchall()
-    lessons = []
-    for row in rows:
-        lesson = dict(row)
-        lesson["tags_list"] = [t.strip() for t in (lesson.get("tags") or "").split(",") if t.strip()]
-        lessons.append(lesson)
+    drills = []
+    for row in conn.execute(sql, params).fetchall():
+        item = dict(row)
+        item["tags_list"] = [t.strip() for t in (item.get("tags") or "").split(",") if t.strip()]
+        step_rows = conn.execute(
+            "SELECT image_path, traps_json FROM drill_steps WHERE drill_id = ? ORDER BY step_order ASC",
+            (item["id"],),
+        ).fetchall()
+        item["cover"] = step_rows[0]["image_path"] if step_rows else "/static/demos/hospital_1.svg"
+        item["trap_count"] = sum(
+            len(media.parse_traps_json(sr["traps_json"])) for sr in step_rows
+        )
+        item["stats"] = db.get_drill_stats(conn, item["id"])
+        drills.append(item)
+
+    totals = conn.execute(
+        """SELECT (SELECT COUNT(*) FROM drills) AS drill_count,
+                  (SELECT COUNT(*) FROM practice_runs WHERE completed_at IS NOT NULL) AS real_runs,
+                  (SELECT COUNT(*) FROM click_events) AS real_clicks,
+                  (SELECT COUNT(*) FROM click_events WHERE outcome = 'trap') AS traps_caught"""
+    ).fetchone()
 
     return render(
-        "lessons.html",
+        "home.html",
         ctx,
-        lessons=lessons,
+        drills=drills,
         q=q,
         category=category,
-        tag=tag,
+        totals=dict(totals),
     )
 
 
-def page_lesson_detail(conn, ctx, form, query, lesson_id: int):
-    lesson = fetch_lesson(conn, lesson_id)
-    if not lesson:
-        return render("error.html", ctx, status=404, message="这门微课不存在。")
+def page_drill_play(conn, ctx, form, query, drill_id: int):
+    user_id = ctx["user"]["id"] if ctx["user"] else None
+    drill = fetch_drill_full(conn, drill_id, user_id=user_id)
+    if not drill:
+        return render("error.html", ctx, status=404, message="这个演练包不存在。")
 
-    user = ctx["user"]
-    my_learning = None
-    feedbacks = []
-    if user:
-        row = conn.execute(
-            "SELECT * FROM learning_records WHERE lesson_id = ? AND learner_id = ?",
-            (lesson_id, user["id"]),
-        ).fetchone()
-        my_learning = dict(row) if row else None
-        feedbacks = [
-            dict(row)
-            for row in conn.execute(
-                """SELECT f.*, u.name AS learner_name
-                   FROM feedbacks f
-                   JOIN learning_records lr ON lr.id = f.learning_id
-                   JOIN users u ON u.id = lr.learner_id
-                   WHERE lr.lesson_id = ?
-                   ORDER BY f.created_at DESC LIMIT 3""",
-                (lesson_id,),
-            ).fetchall()
-        ]
+    initial_mode = q1(query, "mode", "guided")
+    if initial_mode not in ("guided", "exam"):
+        initial_mode = "guided"
+    care_mode = q1(query, "care") == "1"
 
     return render(
-        "lesson_detail.html",
+        "play.html",
         ctx,
-        lesson=lesson,
-        my_learning=my_learning,
-        feedbacks=feedbacks,
-        is_author=bool(user and user["id"] == lesson["author_id"]),
+        drill=drill,
+        initial_mode=initial_mode,
+        care_mode=care_mode,
+        is_author=bool(ctx["user"] and ctx["user"]["id"] == drill["author_id"]),
     )
 
 
-def page_lesson_form(conn, ctx, form, query, lesson_id: int | None = None):
+def page_drill_card(conn, ctx, form, query, drill_id: int):
+    user_id = ctx["user"]["id"] if ctx["user"] else None
+    drill = fetch_drill_full(conn, drill_id, user_id=user_id)
+    if not drill:
+        return render("error.html", ctx, status=404, message="这个演练包不存在。")
+    return render("card.html", ctx, drill=drill)
+
+
+def page_drill_heatmap(conn, ctx, form, query, drill_id: int):
+    user_id = ctx["user"]["id"] if ctx["user"] else None
+    drill = fetch_drill_full(conn, drill_id, user_id=user_id)
+    if not drill:
+        return render("error.html", ctx, status=404, message="这个演练包不存在。")
+    report = db.get_drill_heatmap(conn, drill_id)
+    return render("heatmap.html", ctx, drill=drill, report=report)
+
+
+# ---------------------------------------------------------------------------
+# Authenticated Creator Studio & Hotspot Editor
+# ---------------------------------------------------------------------------
+
+def page_studio(conn, ctx, form, query):
     user = ctx["user"]
     if not user:
         return require_login(ctx)
 
-    lesson = None
-    if lesson_id is not None:
-        lesson = fetch_lesson(conn, lesson_id)
-        if not lesson:
-            return render("error.html", ctx, status=404, message="这门微课不存在。")
-        if lesson["author_id"] != user["id"]:
-            return render("error.html", ctx, status=403, message="只能编辑自己发布的微课。")
+    my_drills = []
+    for row in conn.execute(
+        """SELECT d.*,
+                  (SELECT COUNT(*) FROM drill_steps s WHERE s.drill_id = d.id) AS step_count
+           FROM drills d
+           WHERE d.author_id = ?
+           ORDER BY d.updated_at DESC, d.id DESC""",
+        (user["id"],),
+    ).fetchall():
+        item = dict(row)
+        item["stats"] = db.get_drill_stats(conn, item["id"])
+        my_drills.append(item)
+
+    my_runs = [
+        dict(row)
+        for row in conn.execute(
+            """SELECT r.*, d.title AS drill_title, d.category
+               FROM practice_runs r
+               JOIN drills d ON d.id = r.drill_id
+               WHERE r.user_id = ? AND r.completed_at IS NOT NULL
+               ORDER BY r.completed_at DESC LIMIT 12""",
+            (user["id"],),
+        ).fetchall()
+    ]
+
+    return render("studio.html", ctx, my_drills=my_drills, my_runs=my_runs)
+
+
+def _validate_and_parse_steps(raw_steps_json: str) -> tuple:
+    try:
+        raw_steps = json.loads(raw_steps_json or "[]")
+    except ValueError:
+        return [], ["步骤数据格式有误，请重新保存。"]
+    if not isinstance(raw_steps, list) or not (1 <= len(raw_steps) <= 10):
+        return [], ["每个演练包需要包含 1—10 个操作步骤。"]
+
+    cleaned = []
+    errors = []
+    for idx, item in enumerate(raw_steps, start=1):
+        if not isinstance(item, dict):
+            errors.append(f"第 {idx} 步数据无效。")
+            continue
+        title = str(item.get("title", "")).strip()[:80] or f"第 {idx} 步"
+        instruction = str(item.get("instruction", "")).strip()[:300]
+        if len(instruction) < 3:
+            errors.append(f"第 {idx} 步的操作指引至少填写 3 个字。")
+        image_path = safe_image_path(str(item.get("image_path", "")))
+        if not image_path:
+            errors.append(f"第 {idx} 步需要上传截图或选择一张示例底图。")
+        rect = media.normalize_rect(
+            item.get("target_x", 0.3),
+            item.get("target_y", 0.4),
+            item.get("target_w", 0.3),
+            item.get("target_h", 0.12),
+        )
+        traps = media.parse_traps_json(item.get("traps", []))
+        success_msg = (
+            str(item.get("success_msg", "")).strip()[:160] or "点对了，进入下一步！"
+        )
+        hint_text = str(item.get("hint_text", "")).strip()[:160]
+        cleaned.append(
+            {
+                "step_order": idx,
+                "title": title,
+                "instruction": instruction,
+                "image_path": image_path,
+                "target_x": rect["x"],
+                "target_y": rect["y"],
+                "target_w": rect["w"],
+                "target_h": rect["h"],
+                "success_msg": success_msg,
+                "hint_text": hint_text,
+                "traps": traps,
+            }
+        )
+    return cleaned, errors
+
+
+def page_drill_editor(conn, ctx, form, query, drill_id=None, environ=None):
+    user = ctx["user"]
+    if not user:
+        return require_login(ctx)
+
+    drill = None
+    if drill_id is not None:
+        drill = fetch_drill_full(conn, drill_id, user_id=user["id"])
+        if not drill:
+            return render("error.html", ctx, status=404, message="这个演练包不存在。")
+        if drill["author_id"] != user["id"]:
+            return render("error.html", ctx, status=403, message="只能编辑自己创建的演练包。")
 
     if form and form.get("action") == "save":
-        if not csrf_ok(ctx, form):
-            return render("error.html", ctx, status=400, message="页面已过期，请刷新后重试。")
-        data = {
-            "title": form.get("title", "").strip(),
-            "category": form.get("category", "digital"),
-            "tags": normalize_tags(form.get("tags", "")),
-            "goal": form.get("goal", "").strip(),
-            "steps": form.get("steps", "").strip(),
-            "task": form.get("task", "").strip(),
-            "evidence": form.get("evidence", "").strip(),
-        }
+        if not csrf_ok(ctx, form, environ):
+            return render("error.html", ctx, status=403, message="安全校验未通过（CSRF 失效），请刷新后重试。")
+
+        title = form.get("title", "").strip()[:80]
+        category = form.get("category", "phone").strip()
+        audience = form.get("audience", "").strip()[:40] or "长辈 / 新手"
+        summary = form.get("summary", "").strip()[:300]
+        tags = normalize_tags(form.get("tags", ""))
+        bili_raw = form.get("bilibili_url", "").strip()
+        bili = media.parse_bilibili(bili_raw)
+        steps, step_errors = _validate_and_parse_steps(form.get("steps_json", "[]"))
+
         errors = []
-        if len(data["title"]) < 2:
-            errors.append("标题至少 2 个字。")
-        if data["category"] not in CATEGORIES:
-            errors.append("请选择微课类型。")
-        if len(data["goal"]) < 5:
-            errors.append("学习目标再具体一点。")
-        step_lines = [line.strip() for line in data["steps"].splitlines() if line.strip()]
-        if not 3 <= len(step_lines) <= 7:
-            errors.append("步骤请写 3—7 行，每行一步。")
-        if len(data["task"]) < 5:
-            errors.append("请写一个学习者要完成的任务。")
-        if len(data["evidence"]) < 5:
-            errors.append("请写清楚要提交什么证据。")
+        if len(title) < 2:
+            errors.append("演练标题至少 2 个字。")
+        if category not in CATEGORIES:
+            errors.append("请选择正确的场景分类。")
+        if len(summary) < 5:
+            errors.append("简介至少写 5 个字，说明这套演练解决什么实际问题。")
+        if not bili["valid"]:
+            errors.append(bili["error"])
+        errors.extend(step_errors)
+
+        form_data = {
+            "title": title,
+            "category": category,
+            "audience": audience,
+            "summary": summary,
+            "tags": tags,
+            "bilibili_url": bili_raw,
+            "steps": steps if steps else [],
+        }
 
         if errors:
             ctx["error"] = " ".join(errors)
             return render(
-                "lesson_form.html",
+                "editor.html",
                 ctx,
-                lesson=lesson,
-                form_data=data,
-                editing=lesson_id is not None,
+                drill=drill,
+                form_data=form_data,
+                editing=drill is not None,
             )
 
-        if lesson is None:
+        if drill is None:
             cur = conn.execute(
-                """INSERT INTO lessons
-                   (author_id, title, category, tags, goal, steps, task, evidence)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                """INSERT INTO drills
+                   (author_id, title, category, audience, summary, tags,
+                    bilibili_url, bilibili_bvid, bilibili_p, bilibili_t, is_sample)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)""",
                 (
-                    user["id"], data["title"], data["category"], data["tags"],
-                    data["goal"], data["steps"], data["task"], data["evidence"],
+                    user["id"],
+                    title,
+                    category,
+                    audience,
+                    summary,
+                    tags,
+                    bili["watch_url"],
+                    bili["bvid"],
+                    bili["p"],
+                    bili["t"],
                 ),
             )
-            new_id = cur.lastrowid
-            db.award_badges(conn, user["id"])
-            return redirect(f"/lessons/{new_id}?msg=" + quote("微课已发布。"))
+            target_drill_id = cur.lastrowid
+            msg = "演练包已发布，现在就能零风险模拟演练！"
         else:
+            target_drill_id = drill["id"]
             conn.execute(
-                """UPDATE lessons
-                   SET title = ?, category = ?, tags = ?, goal = ?, steps = ?,
-                       task = ?, evidence = ?, updated_at = CURRENT_TIMESTAMP
+                """UPDATE drills
+                   SET title = ?, category = ?, audience = ?, summary = ?, tags = ?,
+                       bilibili_url = ?, bilibili_bvid = ?, bilibili_p = ?, bilibili_t = ?,
+                       updated_at = CURRENT_TIMESTAMP
                    WHERE id = ?""",
                 (
-                    data["title"], data["category"], data["tags"], data["goal"],
-                    data["steps"], data["task"], data["evidence"], lesson_id,
+                    title,
+                    category,
+                    audience,
+                    summary,
+                    tags,
+                    bili["watch_url"],
+                    bili["bvid"],
+                    bili["p"],
+                    bili["t"],
+                    target_drill_id,
                 ),
             )
-            return redirect(f"/lessons/{lesson_id}?msg=" + quote("微课已更新。"))
+            conn.execute("DELETE FROM drill_steps WHERE drill_id = ?", (target_drill_id,))
+            msg = "演练包已更新。"
 
-    form_data = {
-        "title": lesson["title"] if lesson else "",
-        "category": lesson["category"] if lesson else "digital",
-        "tags": lesson["tags"] if lesson else "",
-        "goal": lesson["goal"] if lesson else "",
-        "steps": lesson["steps"] if lesson else "",
-        "task": lesson["task"] if lesson else "",
-        "evidence": lesson["evidence"] if lesson else "",
-    }
-    return render(
-        "lesson_form.html",
-        ctx,
-        lesson=lesson,
-        form_data=form_data,
-        editing=lesson_id is not None,
-    )
+        for step in steps:
+            conn.execute(
+                """INSERT INTO drill_steps
+                   (drill_id, step_order, title, instruction, image_path,
+                    target_x, target_y, target_w, target_h, success_msg, hint_text, traps_json)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    target_drill_id,
+                    step["step_order"],
+                    step["title"],
+                    step["instruction"],
+                    step["image_path"],
+                    step["target_x"],
+                    step["target_y"],
+                    step["target_w"],
+                    step["target_h"],
+                    step["success_msg"],
+                    step["hint_text"],
+                    json.dumps(step["traps"], ensure_ascii=False),
+                ),
+            )
+        return redirect(f"/drills/{target_drill_id}/play?msg=" + quote(msg))
 
-
-def page_start_learning(conn, ctx, form, query, lesson_id: int):
-    user = ctx["user"]
-    if not user:
-        return require_login(ctx)
-    if not csrf_ok(ctx, form):
-        return render("error.html", ctx, status=400, message="页面已过期，请刷新后重试。")
-
-    lesson = fetch_lesson(conn, lesson_id)
-    if not lesson:
-        return render("error.html", ctx, status=404, message="这门微课不存在。")
-    if lesson["author_id"] == user["id"]:
-        return redirect(f"/lessons/{lesson_id}?msg=" + quote("这是你自己发布的微课。"))
-
-    existing = conn.execute(
-        "SELECT id FROM learning_records WHERE lesson_id = ? AND learner_id = ?",
-        (lesson_id, user["id"]),
-    ).fetchone()
-    if existing:
-        return redirect(f"/learning/{existing['id']}")
-
-    cur = conn.execute(
-        "INSERT INTO learning_records (lesson_id, learner_id) VALUES (?, ?)",
-        (lesson_id, user["id"]),
-    )
-    return redirect(f"/learning/{cur.lastrowid}")
-
-
-def page_learning(conn, ctx, form, query, learning_id: int):
-    user = ctx["user"]
-    if not user:
-        return require_login(ctx)
-
-    row = conn.execute(
-        """SELECT lr.*, l.title, l.category, l.goal, l.steps, l.task, l.evidence,
-                  l.author_id, u.name AS author_name
-           FROM learning_records lr
-           JOIN lessons l ON l.id = lr.lesson_id
-           JOIN users u ON u.id = l.author_id
-           WHERE lr.id = ?""",
-        (learning_id,),
-    ).fetchone()
-    if not row:
-        return render("error.html", ctx, status=404, message="学习记录不存在。")
-    learning = dict(row)
-    if learning["learner_id"] != user["id"]:
-        return render("error.html", ctx, status=403, message="只能查看自己的学习记录。")
-
-    learning["steps_list"] = [
-        line.strip() for line in (learning.get("steps") or "").splitlines() if line.strip()
-    ]
-    feedback = conn.execute(
-        "SELECT * FROM feedbacks WHERE learning_id = ?", (learning_id,)
-    ).fetchone()
-    return render(
-        "learning.html",
-        ctx,
-        learning=learning,
-        feedback=dict(feedback) if feedback else None,
-    )
-
-
-def page_submit_evidence(conn, ctx, form, query, learning_id: int):
-    user = ctx["user"]
-    if not user:
-        return require_login(ctx)
-    if not csrf_ok(ctx, form):
-        return render("error.html", ctx, status=400, message="页面已过期，请刷新后重试。")
-
-    row = conn.execute(
-        "SELECT * FROM learning_records WHERE id = ? AND learner_id = ?",
-        (learning_id, user["id"]),
-    ).fetchone()
-    if not row:
-        return render("error.html", ctx, status=404, message="学习记录不存在。")
-    if row["status"] != "started":
-        return redirect(f"/learning/{learning_id}?msg=" + quote("这份学习已经提交过了。"))
-
-    evidence = form.get("evidence", "").strip()
-    if len(evidence) < 10:
-        ctx["error"] = "证据至少写 10 个字，方便老师给出反馈。"
-        lesson = conn.execute(
-            """SELECT lr.*, l.title, l.category, l.goal, l.steps, l.task, l.evidence,
-                      l.author_id, u.name AS author_name
-               FROM learning_records lr
-               JOIN lessons l ON l.id = lr.lesson_id
-               JOIN users u ON u.id = l.author_id
-               WHERE lr.id = ?""",
-            (learning_id,),
-        ).fetchone()
-        learning = dict(lesson)
-        learning["steps_list"] = [
-            line.strip() for line in (learning.get("steps") or "").splitlines() if line.strip()
+    if drill:
+        initial_steps = [
+            {
+                "title": s["title"],
+                "instruction": s["instruction"],
+                "image_path": s["image_path"],
+                "target_x": s["target_x"],
+                "target_y": s["target_y"],
+                "target_w": s["target_w"],
+                "target_h": s["target_h"],
+                "success_msg": s["success_msg"],
+                "hint_text": s["hint_text"],
+                "traps": s["traps"],
+            }
+            for s in drill["steps"]
         ]
-        return render("learning.html", ctx, learning=learning, feedback=None)
+        form_data = {
+            "title": drill["title"],
+            "category": drill["category"],
+            "audience": drill["audience"],
+            "summary": drill["summary"],
+            "tags": drill["tags"],
+            "bilibili_url": drill["bilibili_url"],
+            "steps": initial_steps,
+        }
+    else:
+        form_data = {
+            "title": "",
+            "category": "phone",
+            "audience": "长辈 / 新手",
+            "summary": "",
+            "tags": "",
+            "bilibili_url": "",
+            "steps": [
+                {
+                    "title": "第 1 步：找到正确按钮",
+                    "instruction": "请上传一张真实截图（或先用内置示例底图），在图上拖动画出绿色正确区域与红色陷阱区域。",
+                    "image_path": "/static/demos/hospital_1.svg",
+                    "target_x": 0.05,
+                    "target_y": 0.86,
+                    "target_w": 0.30,
+                    "target_h": 0.10,
+                    "success_msg": "点对了，进入下一步！",
+                    "hint_text": "留意页面下方的正规入口。",
+                    "traps": [],
+                }
+            ],
+        }
+
+    return render(
+        "editor.html",
+        ctx,
+        drill=drill,
+        form_data=form_data,
+        editing=drill is not None,
+    )
+
+
+def page_delete_drill(conn, ctx, form, query, drill_id: int, environ=None):
+    user = ctx["user"]
+    if not user:
+        return require_login(ctx)
+    if not csrf_ok(ctx, form, environ):
+        return render("error.html", ctx, status=403, message="安全校验未通过（CSRF 失效），请刷新后重试。")
+    row = conn.execute("SELECT author_id FROM drills WHERE id = ?", (drill_id,)).fetchone()
+    if not row:
+        return render("error.html", ctx, status=404, message="演练包不存在。")
+    if row["author_id"] != user["id"]:
+        return render("error.html", ctx, status=403, message="只能删除自己创建的演练包。")
+    conn.execute("DELETE FROM drills WHERE id = ?", (drill_id,))
+    return redirect("/studio?msg=" + quote("演练包已删除。"))
+
+
+def page_add_tip(conn, ctx, form, query, drill_id: int, environ=None):
+    user = ctx["user"]
+    if not user:
+        return require_login(ctx)
+    if not csrf_ok(ctx, form, environ):
+        return render("error.html", ctx, status=403, message="安全校验未通过（CSRF 失效），请刷新后重试。")
+
+    step_id = as_int(form.get("step_id"))
+    device_tag = form.get("device_tag", "").strip()[:24] or "通用"
+    content = form.get("content", "").strip()[:260]
+    step = conn.execute(
+        "SELECT id FROM drill_steps WHERE id = ? AND drill_id = ?", (step_id, drill_id)
+    ).fetchone()
+    if not step:
+        return redirect(f"/drills/{drill_id}/play?msg=" + quote("请选择正确的步骤。"))
+    if len(content) < 4:
+        return redirect(f"/drills/{drill_id}/play?msg=" + quote("避坑贴士至少写 4 个字。"))
 
     conn.execute(
-        """UPDATE learning_records
-           SET evidence_text = ?, status = 'submitted', submitted_at = ?
-           WHERE id = ?""",
-        (evidence, auth.now_str(), learning_id),
+        """INSERT INTO step_tips (drill_id, step_id, author_id, device_tag, content, is_sample)
+           VALUES (?, ?, ?, ?, ?, 0)""",
+        (drill_id, step_id, user["id"], device_tag, content),
     )
-    return redirect(f"/learning/{learning_id}?msg=" + quote("证据已提交，等待老师反馈。"))
+    return redirect(f"/drills/{drill_id}/play?msg=" + quote("已为该步骤补充避坑贴士，感谢共创！"))
 
 
-def page_feedback(conn, ctx, form, query, learning_id: int):
+def page_vote_tip(conn, ctx, form, query, tip_id: int, environ=None):
     user = ctx["user"]
     if not user:
         return require_login(ctx)
+    if not csrf_ok(ctx, form, environ):
+        return render("error.html", ctx, status=403, message="安全校验未通过（CSRF 失效），请刷新后重试。")
 
-    row = conn.execute(
-        """SELECT lr.*, l.title, l.author_id, l.steps, l.task,
-                  u.name AS learner_name
-           FROM learning_records lr
-           JOIN lessons l ON l.id = lr.lesson_id
-           JOIN users u ON u.id = lr.learner_id
-           WHERE lr.id = ?""",
-        (learning_id,),
-    ).fetchone()
-    if not row:
-        return render("error.html", ctx, status=404, message="学习记录不存在。")
-    learning = dict(row)
-    if learning["author_id"] != user["id"]:
-        return render("error.html", ctx, status=403, message="只有微课作者可以反馈。")
+    tip = conn.execute("SELECT id, drill_id FROM step_tips WHERE id = ?", (tip_id,)).fetchone()
+    if not tip:
+        return render("error.html", ctx, status=404, message="贴士不存在。")
 
-    existing = conn.execute(
-        "SELECT id FROM feedbacks WHERE learning_id = ?", (learning_id,)
-    ).fetchone()
-
-    if form and form.get("action") == "feedback":
-        if not csrf_ok(ctx, form):
-            return render("error.html", ctx, status=400, message="页面已过期，请刷新后重试。")
-        clarity = as_int(form.get("clarity"))
-        usability = as_int(form.get("usability"))
-        again = as_int(form.get("would_learn_again"))
-        if not all(1 <= value <= 5 for value in (clarity, usability, again)):
-            ctx["error"] = "三项评分都要在 1—5 之间。"
-        else:
-            values = (
-                clarity, usability, again, form.get("comment", "").strip()[:500],
-            )
-            if existing:
-                conn.execute(
-                    """UPDATE feedbacks
-                       SET clarity = ?, usability = ?, would_learn_again = ?, comment = ?
-                       WHERE id = ?""",
-                    values + (existing["id"],),
-                )
-            else:
-                conn.execute(
-                    """INSERT INTO feedbacks
-                       (learning_id, teacher_id, clarity, usability, would_learn_again, comment)
-                       VALUES (?, ?, ?, ?, ?, ?)""",
-                    (learning_id, user["id"]) + values,
-                )
-            conn.execute(
-                """UPDATE learning_records
-                   SET status = 'completed', completed_at = ?
-                   WHERE id = ?""",
-                (auth.now_str(), learning_id),
-            )
-            db.award_badges(conn, learning["learner_id"])
-            db.award_badges(conn, user["id"])
-            return redirect("/portfolio?msg=" + quote("反馈已提交。"))
-
-    return render("feedback.html", ctx, learning=learning, existing=bool(existing))
-
-
-def page_portfolio(conn, ctx, form, query):
-    user = ctx["user"]
-    if not user:
-        return require_login(ctx)
-
-    my_lessons = [
-        lesson_view(conn, row)
-        for row in conn.execute(
-            """SELECT l.*, u.name AS author_name
-               FROM lessons l JOIN users u ON u.id = l.author_id
-               WHERE l.author_id = ? ORDER BY l.created_at DESC""",
-            (user["id"],),
-        ).fetchall()
-    ]
-    my_learning = [
-        dict(row)
-        for row in conn.execute(
-            """SELECT lr.*, l.title, l.category, u.name AS teacher_name,
-                      f.clarity, f.usability, f.would_learn_again, f.comment
-               FROM learning_records lr
-               JOIN lessons l ON l.id = lr.lesson_id
-               JOIN users u ON u.id = l.author_id
-               LEFT JOIN feedbacks f ON f.learning_id = lr.id
-               WHERE lr.learner_id = ?
-               ORDER BY lr.started_at DESC""",
-            (user["id"],),
-        ).fetchall()
-    ]
-    badges = badge_list(conn, user["id"])
-    avg = conn.execute(
-        "SELECT AVG(clarity) AS avg_clarity, COUNT(*) AS n FROM feedbacks WHERE teacher_id = ?",
-        (user["id"],),
-    ).fetchone()
-
-    return render(
-        "portfolio.html",
-        ctx,
-        my_lessons=my_lessons,
-        my_learning=my_learning,
-        badges=badges,
-        avg_clarity=avg["avg_clarity"],
-        feedback_count=avg["n"],
+    cur = conn.execute(
+        "INSERT OR IGNORE INTO tip_votes (tip_id, user_id) VALUES (?, ?)",
+        (tip_id, user["id"]),
     )
-
-
-def page_profile(conn, ctx, form, query):
-    user = ctx["user"]
-    if not user:
-        return require_login(ctx)
-
-    if form and form.get("action") == "profile":
-        if not csrf_ok(ctx, form):
-            return render("error.html", ctx, status=400, message="页面已过期，请刷新后重试。")
+    if cur.rowcount:
         conn.execute(
-            "UPDATE users SET teach_tags = ?, learn_tags = ? WHERE id = ?",
-            (
-                normalize_tags(form.get("teach_tags", "")),
-                normalize_tags(form.get("learn_tags", "")),
-                user["id"],
-            ),
+            "UPDATE step_tips SET helpful_count = helpful_count + 1 WHERE id = ?",
+            (tip_id,),
         )
-        return redirect("/portfolio?msg=" + quote("资料已更新。"))
+        msg = "已标记“帮到我了”！"
+    else:
+        msg = "你已经为这条贴士点过赞了。"
+    return redirect(f"/drills/{tip['drill_id']}/play?msg=" + quote(msg))
 
-    fresh = conn.execute(
-        "SELECT id, name, teach_tags, learn_tags FROM users WHERE id = ?",
-        (user["id"],),
+
+# ---------------------------------------------------------------------------
+# JSON APIs (Interactive simulator + secure image upload + heatmap data)
+# ---------------------------------------------------------------------------
+
+def api_start_run(conn, ctx, environ):
+    data = parse_json_body(environ)
+    drill_id = as_int(data.get("drill_id"))
+    mode = data.get("mode", "guided")
+    if mode not in ("guided", "exam"):
+        mode = "guided"
+
+    step_count = conn.execute(
+        "SELECT COUNT(*) AS n FROM drill_steps WHERE drill_id = ?", (drill_id,)
+    ).fetchone()["n"]
+    if step_count <= 0:
+        return json_response({"ok": False, "error": "演练包不存在或无步骤"}, status=404)
+
+    user_id = ctx["user"]["id"] if ctx["user"] else None
+    cur = conn.execute(
+        """INSERT INTO practice_runs (drill_id, user_id, mode, total_steps)
+           VALUES (?, ?, ?, ?)""",
+        (drill_id, user_id, mode, step_count),
+    )
+    return json_response(
+        {"ok": True, "run_id": cur.lastrowid, "drill_id": drill_id, "mode": mode, "total_steps": step_count}
+    )
+
+
+def api_record_click(conn, ctx, environ, run_id: int):
+    data = parse_json_body(environ)
+    run = conn.execute("SELECT * FROM practice_runs WHERE id = ?", (run_id,)).fetchone()
+    if not run:
+        return json_response({"ok": False, "error": "演练会话不存在"}, status=404)
+
+    step_id = as_int(data.get("step_id"))
+    step = conn.execute(
+        "SELECT * FROM drill_steps WHERE id = ? AND drill_id = ?",
+        (step_id, run["drill_id"]),
     ).fetchone()
-    return render("profile.html", ctx, profile=dict(fresh))
+    if not step:
+        return json_response({"ok": False, "error": "步骤不存在"}, status=404)
+
+    x = media.clamp01(data.get("x"), 0.5)
+    y = media.clamp01(data.get("y"), 0.5)
+    result = media.evaluate_click(dict(step), x, y)
+
+    conn.execute(
+        """INSERT INTO click_events (run_id, drill_id, step_id, x, y, outcome, trap_label)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (run_id, run["drill_id"], step_id, x, y, result["outcome"], result["trap_label"]),
+    )
+
+    if result["outcome"] == "trap":
+        conn.execute(
+            "UPDATE practice_runs SET trap_hits = trap_hits + 1 WHERE id = ?", (run_id,)
+        )
+    elif result["outcome"] == "miss":
+        conn.execute(
+            "UPDATE practice_runs SET miss_clicks = miss_clicks + 1 WHERE id = ?", (run_id,)
+        )
+    elif result["outcome"] == "hit":
+        conn.execute(
+            """UPDATE practice_runs
+               SET completed_steps = CASE
+                   WHEN completed_steps < ? THEN ?
+                   ELSE completed_steps
+               END
+               WHERE id = ?""",
+            (step["step_order"], step["step_order"], run_id),
+        )
+
+    payload = {
+        "ok": True,
+        "outcome": result["outcome"],
+        "message": result["message"],
+        "trap_label": result["trap_label"],
+        "direction": result["direction"],
+    }
+    if result["outcome"] == "hit":
+        payload["target"] = {
+            "x": step["target_x"],
+            "y": step["target_y"],
+            "w": step["target_w"],
+            "h": step["target_h"],
+        }
+    return json_response(payload)
+
+
+def api_complete_run(conn, ctx, environ, run_id: int):
+    data = parse_json_body(environ)
+    run = conn.execute("SELECT * FROM practice_runs WHERE id = ?", (run_id,)).fetchone()
+    if not run:
+        return json_response({"ok": False, "error": "演练会话不存在"}, status=404)
+
+    hint_uses = max(0, as_int(data.get("hint_uses"), 0))
+    duration_sec = max(1, min(as_int(data.get("duration_sec"), 1), 3600))
+    completed_steps = run["completed_steps"]
+    passed = 1 if completed_steps >= run["total_steps"] else 0
+
+    conn.execute(
+        """UPDATE practice_runs
+           SET hint_uses = ?, duration_sec = ?, passed = ?, completed_at = ?
+           WHERE id = ?""",
+        (hint_uses, duration_sec, passed, auth.now_str(), run_id),
+    )
+    fresh = conn.execute("SELECT * FROM practice_runs WHERE id = ?", (run_id,)).fetchone()
+    return json_response(
+        {
+            "ok": True,
+            "run": {
+                "id": fresh["id"],
+                "mode": fresh["mode"],
+                "total_steps": fresh["total_steps"],
+                "completed_steps": fresh["completed_steps"],
+                "trap_hits": fresh["trap_hits"],
+                "miss_clicks": fresh["miss_clicks"],
+                "hint_uses": fresh["hint_uses"],
+                "passed": bool(fresh["passed"]),
+                "duration_sec": fresh["duration_sec"],
+            },
+        }
+    )
+
+
+def api_upload_image(conn, ctx, environ):
+    if not ctx["user"]:
+        return json_response({"ok": False, "error": "请先登录后再上传截图。"}, status=401)
+    fields, files = media.parse_multipart(environ)
+    if not csrf_ok(ctx, fields, environ):
+        return json_response({"ok": False, "error": "安全校验未通过（CSRF 失效）。"}, status=403)
+
+    file_item = files.get("image")
+    if not file_item:
+        return json_response({"ok": False, "error": "请选择要上传的图片文件。"}, status=400)
+
+    ok, ext, err = media.validate_image_upload(file_item["filename"], file_item["data"])
+    if not ok:
+        return json_response({"ok": False, "error": err}, status=400)
+
+    db.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    safe_name = f"{secrets.token_hex(12)}{ext}"
+    target = db.UPLOAD_DIR / safe_name
+    target.write_bytes(file_item["data"])
+    return json_response({"ok": True, "url": f"/uploads/{safe_name}"})
+
+
+def api_heatmap(conn, ctx, drill_id: int):
+    exists = conn.execute("SELECT id FROM drills WHERE id = ?", (drill_id,)).fetchone()
+    if not exists:
+        return json_response({"ok": False, "error": "演练包不存在"}, status=404)
+    return json_response({"ok": True, "heatmap": db.get_drill_heatmap(conn, drill_id)})
 
 
 # ---------------------------------------------------------------------------
@@ -715,9 +883,9 @@ def page_profile(conn, ctx, form, query):
 
 def page_login(conn, ctx, form, query):
     if ctx["user"]:
-        return redirect("/")
+        return redirect("/studio")
 
-    next_url = auth.safe_next(q1(query, "next", "/"))
+    next_url = auth.safe_next(q1(query, "next", "/studio"))
     if form and form.get("action") == "login":
         course_code = form.get("course_code", "").strip().upper()
         name = form.get("name", "").strip()
@@ -739,19 +907,18 @@ def page_login(conn, ctx, form, query):
 
 def page_register(conn, ctx, form, query):
     if ctx["user"]:
-        return redirect("/")
+        return redirect("/studio")
 
     if form and form.get("action") == "register":
         course_code = form.get("course_code", "").strip().upper()
         name = form.get("name", "").strip()
         password = form.get("password", "")
         confirm = form.get("confirm", "")
-        teach = normalize_tags(form.get("teach_tags", ""))
-        learn = normalize_tags(form.get("learn_tags", ""))
+        bio = form.get("bio", "").strip()[:120]
         course = conn.execute("SELECT * FROM courses WHERE code = ?", (course_code,)).fetchone()
 
         if not course:
-            ctx["error"] = "课程码不存在，请向老师确认。"
+            ctx["error"] = "课程码不存在，请核对空间码（本地示例空间码为 BRIDGE2026）。"
         elif len(name) < 2 or len(name) > 20:
             ctx["error"] = "姓名请填 2—20 个字。"
         elif len(password) < 6:
@@ -760,94 +927,127 @@ def page_register(conn, ctx, form, query):
             ctx["error"] = "两次输入的密码不一致。"
         else:
             try:
-                cur = conn.execute(
-                    """INSERT INTO users
-                       (course_id, name, password_hash, teach_tags, learn_tags)
-                       VALUES (?, ?, ?, ?, ?)""",
-                    (course["id"], name, auth.hash_password(password), teach, learn),
+                conn.execute(
+                    """INSERT INTO users (course_id, name, password_hash, bio, is_sample)
+                       VALUES (?, ?, ?, ?, 0)""",
+                    (course["id"], name, auth.hash_password(password), bio),
                 )
             except Exception:
-                ctx["error"] = "这个课程里已经有同名用户，换一个名字试试。"
+                ctx["error"] = "这个空间里已经有同名用户，换一个名字试试。"
             else:
                 return redirect("/login?msg=" + quote("账号已创建，请登录。"))
 
     return render("register.html", ctx, form_data=form)
 
 
-def page_logout(conn, ctx, form, query):
+def page_logout(conn, ctx, form, query, environ=None):
     if not ctx["user"]:
-        return redirect("/login")
-    if form.get("action") == "logout" and csrf_ok(ctx, form):
-        auth.delete_session(conn, ctx["user"]["session_token"])
-    return redirect("/login?msg=" + quote("已退出。"), [("Set-Cookie", auth.clear_cookie_header())])
+        return redirect("/")
+    if not (form.get("action") == "logout" and csrf_ok(ctx, form, environ)):
+        return render("error.html", ctx, status=403, message="安全校验未通过（CSRF 失效）。")
+    auth.delete_session(conn, ctx["user"]["session_token"])
+    return redirect("/?msg=" + quote("已退出登录。"), [("Set-Cookie", auth.clear_cookie_header())])
+
+
+# ---------------------------------------------------------------------------
+# Static / uploads serving (Python 3.8 safe relative_to)
+# ---------------------------------------------------------------------------
+
+def _serve_from_dir(base_dir: Path, relative: str, extra_headers=None):
+    target = (base_dir / relative).resolve()
+    try:
+        target.relative_to(base_dir.resolve())
+    except ValueError:
+        return 404, [("Content-Type", "text/plain; charset=utf-8")], b"Not found"
+    if not target.is_file():
+        return 404, [("Content-Type", "text/plain; charset=utf-8")], b"Not found"
+    content_type = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
+    if str(target).lower().endswith(".svg"):
+        content_type = "image/svg+xml"
+    elif content_type.startswith("text/"):
+        content_type += "; charset=utf-8"
+    headers = [("Content-Type", content_type)]
+    if extra_headers:
+        headers.extend(extra_headers)
+    return 200, headers, target.read_bytes()
+
+
+def serve_static(path: str):
+    return _serve_from_dir(STATIC_DIR, path[len("/static/"):])
+
+
+def serve_upload(path: str):
+    return _serve_from_dir(
+        db.UPLOAD_DIR,
+        path[len("/uploads/"):],
+        extra_headers=[("X-Content-Type-Options", "nosniff")],
+    )
 
 
 # ---------------------------------------------------------------------------
 # Router / WSGI
 # ---------------------------------------------------------------------------
 
-def serve_static(path: str):
-    relative = path[len("/static/"):]
-    target = (STATIC_DIR / relative).resolve()
-    try:
-        target.relative_to(STATIC_DIR.resolve())
-    except ValueError:
-        return 404, [("Content-Type", "text/plain; charset=utf-8")], b"Not found"
-    if not target.is_file():
-        return 404, [("Content-Type", "text/plain; charset=utf-8")], b"Not found"
-    content_type = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
-    if content_type.startswith("text/"):
-        content_type += "; charset=utf-8"
-    return 200, [("Content-Type", content_type)], target.read_bytes()
-
-
-def dispatch(conn, ctx, method: str, path: str, form: dict, query: dict):
-    if path == "/":
-        return page_dashboard(conn, ctx, form, query)
+def dispatch(conn, ctx, method: str, path: str, form: dict, query: dict, environ):
+    if path in ("/", "/drills"):
+        return page_home(conn, ctx, form, query)
+    if path == "/studio":
+        return page_studio(conn, ctx, form, query)
     if path == "/login":
         return page_login(conn, ctx, form, query)
     if path == "/register":
         return page_register(conn, ctx, form, query)
     if path == "/logout" and method == "POST":
-        return page_logout(conn, ctx, form, query)
-    if path == "/lessons":
-        return page_lessons(conn, ctx, form, query)
-    if path == "/lessons/new":
-        if method == "POST":
-            return page_lesson_form(conn, ctx, form, query, None)
-        return page_lesson_form(conn, ctx, form, query, None)
-    if path == "/portfolio":
-        return page_portfolio(conn, ctx, form, query)
-    if path == "/profile":
-        return page_profile(conn, ctx, form, query)
+        return page_logout(conn, ctx, form, query, environ)
+    if path == "/drills/new":
+        return page_drill_editor(conn, ctx, form, query, None, environ)
 
-    match = re.fullmatch(r"/lessons/(\d+)", path)
-    if match:
-        lesson_id = int(match.group(1))
-        if method == "POST":
-            return page_lesson_form(conn, ctx, form, query, lesson_id)
-        return page_lesson_detail(conn, ctx, form, query, lesson_id)
+    # JSON APIs
+    if path == "/api/runs/start" and method == "POST":
+        return api_start_run(conn, ctx, environ)
+    if path == "/api/upload" and method == "POST":
+        return api_upload_image(conn, ctx, environ)
 
-    match = re.fullmatch(r"/lessons/(\d+)/edit", path)
-    if match:
-        lesson_id = int(match.group(1))
-        return page_lesson_form(conn, ctx, form, query, lesson_id)
-
-    match = re.fullmatch(r"/lessons/(\d+)/start", path)
+    match = re.fullmatch(r"/api/runs/(\d+)/click", path)
     if match and method == "POST":
-        return page_start_learning(conn, ctx, form, query, int(match.group(1)))
+        return api_record_click(conn, ctx, environ, int(match.group(1)))
 
-    match = re.fullmatch(r"/learning/(\d+)", path)
-    if match:
-        return page_learning(conn, ctx, form, query, int(match.group(1)))
-
-    match = re.fullmatch(r"/learning/(\d+)/submit", path)
+    match = re.fullmatch(r"/api/runs/(\d+)/complete", path)
     if match and method == "POST":
-        return page_submit_evidence(conn, ctx, form, query, int(match.group(1)))
+        return api_complete_run(conn, ctx, environ, int(match.group(1)))
 
-    match = re.fullmatch(r"/learning/(\d+)/feedback", path)
+    match = re.fullmatch(r"/api/drills/(\d+)/heatmap", path)
+    if match and method == "GET":
+        return api_heatmap(conn, ctx, int(match.group(1)))
+
+    # Drill pages
+    match = re.fullmatch(r"/drills/(\d+)(?:/play)?", path)
+    if match and method == "GET":
+        return page_drill_play(conn, ctx, form, query, int(match.group(1)))
+
+    match = re.fullmatch(r"/drills/(\d+)/card", path)
+    if match and method == "GET":
+        return page_drill_card(conn, ctx, form, query, int(match.group(1)))
+
+    match = re.fullmatch(r"/drills/(\d+)/heatmap", path)
+    if match and method == "GET":
+        return page_drill_heatmap(conn, ctx, form, query, int(match.group(1)))
+
+    match = re.fullmatch(r"/drills/(\d+)/edit", path)
     if match:
-        return page_feedback(conn, ctx, form, query, int(match.group(1)))
+        return page_drill_editor(conn, ctx, form, query, int(match.group(1)), environ)
+
+    match = re.fullmatch(r"/drills/(\d+)/delete", path)
+    if match and method == "POST":
+        return page_delete_drill(conn, ctx, form, query, int(match.group(1)), environ)
+
+    match = re.fullmatch(r"/drills/(\d+)/tips", path)
+    if match and method == "POST":
+        return page_add_tip(conn, ctx, form, query, int(match.group(1)), environ)
+
+    match = re.fullmatch(r"/tips/(\d+)/vote", path)
+    if match and method == "POST":
+        return page_vote_tip(conn, ctx, form, query, int(match.group(1)), environ)
 
     return render("error.html", ctx, status=404, message="页面不存在。")
 
@@ -862,11 +1062,16 @@ def app(environ, start_response):
         start_response(f"{status} {status_phrase(status)}", headers)
         return [body]
 
+    if path.startswith("/uploads/"):
+        status, headers, body = serve_upload(path)
+        start_response(f"{status} {status_phrase(status)}", headers)
+        return [body]
+
     form = parse_form(environ) if method == "POST" else {}
     try:
         with db.db() as conn:
             ctx = make_ctx(conn, environ, path, query)
-            status, headers, body = dispatch(conn, ctx, method, path, form, query)
+            status, headers, body = dispatch(conn, ctx, method, path, form, query, environ)
     except Exception:
         traceback.print_exc()
         status, headers, body = 500, [("Content-Type", "text/html; charset=utf-8")], (
@@ -877,48 +1082,20 @@ def app(environ, start_response):
     return [body]
 
 
+# ---------------------------------------------------------------------------
+# Local server & portable launcher
+# ---------------------------------------------------------------------------
+
 class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
     daemon_threads = True
 
 
 class QuietHandler(WSGIRequestHandler):
     def log_message(self, format, *args):
-        # Windowed builds have no console; keep request logs silent.
         pass
 
 
-def open_app_window(url: str):
-    """Open a chromeless Edge app window so the build feels like desktop software."""
-    candidates = []
-    for env_name in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"):
-        base = os.environ.get(env_name)
-        if base:
-            candidates.append(Path(base) / "Microsoft" / "Edge" / "Application" / "msedge.exe")
-    edge = next((path for path in candidates if path.exists()), None)
-    if not edge:
-        return None
-    profile = Path(sys.executable).resolve().parent / "data" / "edge-profile"
-    profile.mkdir(parents=True, exist_ok=True)
-    try:
-        return subprocess.Popen(
-            [
-                str(edge),
-                f"--app={url}",
-                "--window-size=1280,900",
-                f"--user-data-dir={profile}",
-                "--no-first-run",
-                "--no-default-browser-check",
-                "--disable-features=msEdgeSidebarV2",
-            ],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-    except OSError:
-        return None
-
-
 def _port_in_use(host: str, port: int) -> bool:
-    """Return True if something is already listening on host:port."""
     import socket
 
     probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -930,79 +1107,88 @@ def _port_in_use(host: str, port: int) -> bool:
 
 
 def _open_browser(url: str) -> None:
-    """Open url in a real browser window, reliable from a frozen PyInstaller exe.
-
-    webbrowser.open() silently does nothing when the exe is launched by
-    double-clicking in Explorer on some Windows setups. os.startfile() goes
-    straight to ShellExecute and is the dependable path here.
-    """
-    startfile = getattr(os, "startfile", None)
-    if startfile is not None:
-        try:
-            startfile(url)
-            if sys.stdout:
-                print("browser opened via os.startfile")
-            return
-        except Exception as exc:
-            if sys.stdout:
-                print(f"os.startfile failed: {exc!r}")
-
-    # Last-resort fallback: launch a known browser in a normal window.
-    # (Edge's --app mode renders blank on this machine, so never use --app.)
-    for env_name in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"):
+    candidates = []
+    for env_name in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
         base = os.environ.get(env_name)
         if not base:
             continue
         for rel in (
-            ("Microsoft", "Edge", "Application", "msedge.exe"),
             ("Google", "Chrome", "Application", "chrome.exe"),
+            ("Microsoft", "Edge", "Application", "msedge.exe"),
+            ("Quark", "Application", "quark.exe"),
         ):
             exe = Path(base).joinpath(*rel)
-            if exe.exists():
-                try:
-                    subprocess.Popen([str(exe), url])
-                    if sys.stdout:
-                        print(f"browser opened via {exe.name}")
-                    return
-                except Exception as exc:
-                    if sys.stdout:
-                        print(f"browser launch failed: {exc!r}")
+            if exe.exists() and exe not in candidates:
+                candidates.append(exe)
+
+    for exe in candidates:
+        try:
+            subprocess.Popen([str(exe), url])
+            if sys.stdout:
+                print(f"browser opened via {exe.name}")
+            return
+        except Exception as exc:
+            if sys.stdout:
+                print(f"browser launch failed ({exe.name}): {exc!r}")
 
     try:
         webbrowser.open(url)
-        if sys.stdout:
-            print("browser opened via webbrowser fallback")
-    except Exception as exc:
-        if sys.stdout:
-            print(f"webbrowser fallback failed: {exc!r}")
+    except Exception:
+        pass
+
+    startfile = getattr(os, "startfile", None)
+    if startfile is not None:
+        try:
+            startfile(url)
+        except Exception:
+            pass
+
+
+def _detect_lan_ip() -> str:
+    import socket
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.connect(("10.255.255.255", 1))
+        return sock.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        sock.close()
 
 
 def main():
-    host, port = "127.0.0.1", 8000
-    url = f"http://{host}:{port}"
+    lan_mode = ("--lan" in sys.argv) or (os.environ.get("SKILLBRIDGE_LAN") == "1")
+    host = "0.0.0.0" if lan_mode else os.environ.get("SKILLBRIDGE_HOST", "127.0.0.1")
+    port = int(os.environ.get("SKILLBRIDGE_PORT", "8000"))
+    local_url = f"http://127.0.0.1:{port}"
+    probe_host = "127.0.0.1"
 
-    # A second double-click must not crash on "address already in use".
-    # If a SkillBridge instance is already serving, just open the browser.
-    if _port_in_use(host, port):
+    if _port_in_use(probe_host, port):
         if sys.stdout:
-            print("=" * 56)
+            print("=" * 60)
             print("  SkillBridge 已在运行，正在为你打开浏览器...")
-            print(f"  如果浏览器没有弹出，请手动访问：{url}")
-            print("=" * 56)
+            print(f"  如果浏览器未弹出，请手动访问：{local_url}")
+            print("=" * 60)
             sys.stdout.flush()
-        _open_browser(url)
+        _open_browser(local_url)
         time.sleep(3)
         return
 
     db.init_db()
     if sys.stdout:
-        print("=" * 56)
-        print("  SkillBridge 微课互学系统 · 启动成功")
-        print("=" * 56)
-        print(f"  浏览器地址：{url}")
-        print("  演示课程码：BRIDGE2026    演示账号：小李 / 123456")
-        print("  界面在浏览器中显示；关闭本窗口即可退出程序。")
-        print("=" * 56)
+        print("=" * 60)
+        print("  SkillBridge 技能桥 · 启动成功")
+        print("=" * 60)
+        print(f"  本机访问：{local_url}（演练全程免登录）")
+        if lan_mode or host == "0.0.0.0":
+            lan_ip = _detect_lan_ip()
+            print(f"  家庭同 Wi-Fi 共享地址：http://{lan_ip}:{port}")
+        else:
+            print("  提示：需要让家人用手机/平板连同 Wi-Fi 练习时，可运行 python run.py --lan")
+        print("  示例创作账号：小李 / 123456    示例空间码：BRIDGE2026")
+        print("  关闭本窗口即可退出程序。")
+        print("=" * 60)
         sys.stdout.flush()
 
     server = make_server(
@@ -1014,12 +1200,8 @@ def main():
     )
     threading.Thread(target=server.serve_forever, daemon=True).start()
     time.sleep(0.35)
+    _open_browser(local_url)
 
-    # Open the system default browser. Edge's --app window renders blank on
-    # some Windows setups, so the default browser is the reliable choice.
-    _open_browser(url)
-
-    # Keep the local server alive until the user closes the window / Ctrl+C.
     try:
         while True:
             time.sleep(1)

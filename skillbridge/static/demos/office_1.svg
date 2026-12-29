@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+  <defs>
+    <filter id="winShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#18181b" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="720" height="460" fill="#eae8e3"/>
+  <rect x="20" y="18" width="680" height="424" rx="12" fill="#ffffff" stroke="#d6d3d1" filter="url(#winShadow)"/>
+  <path d="M20 30 Q20 18 32 18 L688 18 Q700 18 700 30 L700 54 L20 54 Z" fill="#f5f5f4"/>
+  <line x1="20" y1="54" x2="700" y2="54" stroke="#e7e5e4"/>
+  <text x="38" y="40" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#292524">电脑桌面（工作入门练习）</text>
+  <text x="680" y="40" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a8a29e">示例界面</text>
+  
+  <rect x="20" y="54" width="680" height="352" fill="#e6ece8"/>
+  <!-- Trap: 回收站 [0.05, 0.16, 0.16, 0.22] => x=36, y=74, w=115, h=101 -->
+  <rect x="42" y="76" width="104" height="94" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <rect x="74" y="92" width="40" height="34" rx="4" fill="#f4f4f5" stroke="#a1a1aa"/>
+  <text x="94" y="114" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#71717a">废纸篓</text>
+  <text x="94" y="152" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#3f3f46">回收站</text>
+
+  <!-- Target: WPS / 文档软件 [0.05, 0.44, 0.18, 0.24] => x=36, y=202, w=130, h=110 -->
+  <rect x="42" y="204" width="120" height="104" rx="10" fill="#ffffff" stroke="#1f513f" stroke-width="1.8" filter="url(#winShadow)"/>
+  <rect x="76" y="220" width="52" height="40" rx="6" fill="#1f513f"/>
+  <text x="102" y="245" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff">DOC</text>
+  <text x="102" y="286" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="700" fill="#18181b">文字文档</text>
+  <text x="102" y="302" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="10.5" fill="#527968">点击新建文件</text>
+
+  <!-- Folder icon -->
+  <rect x="184" y="76" width="112" height="94" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <rect x="214" y="94" width="52" height="32" rx="4" fill="#f3e8c8" stroke="#d4b46a"/>
+  <text x="240" y="152" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" font-weight="600" fill="#3f3f46">工作资料</text>
+
+  <!-- Desktop tip card -->
+  <rect x="376" y="128" width="286" height="148" rx="12" fill="rgba(255,255,255,0.9)" stroke="#d6d3d1"/>
+  <text x="400" y="166" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#18181b">电脑办公第一步</text>
+  <text x="400" y="196" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">1. 打开桌面上的“文字文档”软件</text>
+  <text x="400" y="222" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">2. 写完内容后先点左上角“文件”</text>
+  <text x="400" y="248" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#52525b">3. 保存到“工作资料”文件夹里</text>
+
+  <!-- Taskbar -->
+  <rect x="20" y="406" width="680" height="36" fill="#27272a"/>
+  <text x="44" y="429" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" font-weight="600" fill="#f4f4f5">开始</text>
+  <text x="676" y="429" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#d4d4d8">09:41</text>
+
+</svg>

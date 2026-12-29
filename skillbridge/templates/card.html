@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}速查卡：{{ drill.title }} · SkillBridge{% endblock %}
+{% block content %}
+<a class="crumb no-print" href="/drills/{{ drill.id }}/play">← BACK / 返回演练</a>
+
+<section class="page-bar reveal">
+  <div>
+    <div class="stamp-row" style="margin-bottom:10px;">
+      <span class="stamp stamp-cat">{{ CATEGORIES[drill.category] }}</span>
+      {% if drill.is_sample %}<span class="stamp stamp-sample">示例演练</span>{% endif %}
+      <span class="stamp">精简步骤速查卡</span>
+    </div>
+    <h1>{{ drill.title }}</h1>
+    <p class="sub">{{ drill.summary }}</p>
+  </div>
+  <div class="stamp-row no-print">
+    <a class="btn btn-primary btn-small" href="/drills/{{ drill.id }}/play">开始演练</a>
+    <button type="button" class="btn btn-ghost btn-small" onclick="window.print()">打印 / 存为 PDF</button>
+  </div>
+</section>
+
+<div>
+  {% for step in drill.steps %}
+    <article class="spread-row reveal">
+      <div class="catalog-idx">{{ "%02d"|format(loop.index) }}</div>
+
+      <div class="overlay-stage {% if drill.category == 'phone' %}phone-cap{% else %}wide-cap{% endif %}">
+        <img src="{{ step.image_path }}" alt="{{ step.title }}">
+        <div class="zone-box target" style="left:{{ step.target_x * 100 }}%;top:{{ step.target_y * 100 }}%;width:{{ step.target_w * 100 }}%;height:{{ step.target_h * 100 }}%;">
+          点这里
+        </div>
+        {% for trap in step.traps %}
+          <div class="zone-box trap" style="left:{{ trap.x * 100 }}%;top:{{ trap.y * 100 }}%;width:{{ trap.w * 100 }}%;height:{{ trap.h * 100 }}%;">
+            勿点
+          </div>
+        {% endfor %}
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2 style="margin-bottom:0;">{{ step.title }}</h2>
+          <button type="button" class="btn btn-ghost btn-small no-print speak-step-btn" data-text="{{ step.instruction }}">语音朗读</button>
+        </div>
+        <p class="instruction-text" style="margin-bottom:18px;">{{ step.instruction }}</p>
+
+        <div class="ticker hit" style="margin-top:0;margin-bottom:10px;">
+          <strong>正确操作位置：</strong>{{ step.hint_text or step.instruction }}
+        </div>
+        {% for trap in step.traps %}
+          <div class="ticker trap" style="margin-top:0;margin-bottom:10px;">
+            <strong>注意避开【{{ trap.label }}】：</strong>{{ trap.warning }}
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll(".speak-step-btn").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(btn.dataset.text || "");
+    u.lang = "zh-CN";
+    u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  });
+});
+</script>
+{% endblock %}

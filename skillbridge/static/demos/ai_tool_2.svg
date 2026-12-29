@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+  <defs>
+    <filter id="winShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#18181b" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="720" height="460" fill="#eae8e3"/>
+  <rect x="20" y="18" width="680" height="424" rx="12" fill="#ffffff" stroke="#d6d3d1" filter="url(#winShadow)"/>
+  <path d="M20 30 Q20 18 32 18 L688 18 Q700 18 700 30 L700 54 L20 54 Z" fill="#f5f5f4"/>
+  <line x1="20" y1="54" x2="700" y2="54" stroke="#e7e5e4"/>
+  <text x="38" y="40" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#292524">API Keys · 新建访问密钥（示例）</text>
+  <text x="680" y="40" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a8a29e">示例界面</text>
+  
+  <rect x="64" y="96" width="592" height="316" rx="12" fill="#fafaf9" stroke="#d6d3d1" filter="url(#winShadow)"/>
+  <text x="96" y="140" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#18181b">密钥已生成，请立即复制保存</text>
+  <text x="96" y="168" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#71717a">出于安全策略，关闭此窗口后将无法再次查看完整密钥明文。</text>
+
+  <rect x="96" y="196" width="528" height="54" rx="8" fill="#ffffff" stroke="#a8a29e"/>
+  <text x="116" y="228" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#18181b">sk-demo-example-key-not-real-9876543210</text>
+
+  <rect x="96" y="268" width="528" height="52" rx="8" fill="#fefce8" stroke="#e5c158"/>
+  <text x="114" y="299" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#854d0e">安全提示：切勿将真实密钥截图发群，或直接粘贴到公开代码仓库中。</text>
+
+  <!-- Trap: Close without copy [0.58, 0.76, 0.16, 0.10] => x=418, y=350, w=115, h=46 -->
+  <rect x="418" y="350" width="112" height="44" rx="8" fill="#f5f5f4" stroke="#d6d3d1"/>
+  <text x="474" y="377" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14" fill="#52525b">直接关闭</text>
+
+  <!-- Target: Copy Key [0.76, 0.76, 0.18, 0.10] => x=547, y=350, w=130, h=46 -->
+  <rect x="546" y="350" width="128" height="44" rx="8" fill="#1f513f" filter="url(#winShadow)"/>
+  <text x="610" y="377" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14.5" font-weight="700" fill="#ffffff">复制密钥</text>
+
+</svg>

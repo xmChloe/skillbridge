@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+  <defs>
+    <linearGradient id="panelBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="100%" stop-color="#18181b"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="460" fill="#e7e5e4"/>
+  <rect x="18" y="20" width="684" height="420" rx="20" fill="url(#panelBg)" stroke="#3f3f46" stroke-width="2"/>
+  <text x="44" y="58" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16" font-weight="600" fill="#f4f4f5">Hi3861 鸿蒙开发板 · 识别 NFC 写网感应区</text>
+  <text x="676" y="58" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#a1a1aa">示例控制面板</text>
+  
+  <!-- PCB Board inner outline -->
+  <rect x="44" y="76" width="632" height="342" rx="14" fill="#141416" stroke="#52525b" stroke-width="1.8"/>
+
+  <!-- Top-left OLED -->
+  <rect x="72" y="96" width="142" height="72" rx="6" fill="#09090b" stroke="#6ee7b7" stroke-width="1.5"/>
+  <text x="143" y="128" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#6ee7b7">OLED 显示屏</text>
+  <text x="143" y="150" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#a1a1aa">wifi / mqtt 状态</text>
+
+  <!-- Target: NFC 线圈 [0.10, 0.40, 0.28, 0.30] => x=72, y=184, w=202, h=138 -->
+  <rect x="72" y="186" width="200" height="134" rx="8" fill="#182a23" stroke="#6ee7b7" stroke-width="2"/>
+  <rect x="84" y="198" width="176" height="110" rx="5" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <rect x="96" y="210" width="152" height="86" rx="4" fill="none" stroke="#34d399" stroke-width="1.2"/>
+  <text x="172" y="250" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16" font-weight="700" fill="#ecfdf5">NFC 线圈</text>
+  <text x="172" y="274" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#a7f3d0">手机贴近此处写入 Wi-Fi</text>
+
+  <!-- Trap 1: 风扇与蜂鸣器 [0.43, 0.20, 0.33, 0.39] => x=310, y=92, w=238, h=179 -->
+  <rect x="312" y="96" width="234" height="172" rx="10" fill="#27272a" stroke="#71717a"/>
+  <circle cx="384" cy="158" r="44" fill="#18181b" stroke="#a1a1aa" stroke-width="2"/>
+  <text x="384" y="163" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#e4e4e7">风扇</text>
+  <circle cx="486" cy="186" r="28" fill="#2c191d" stroke="#f87171" stroke-width="1.5"/>
+  <text x="486" y="191" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#fca5a5">蜂鸣器</text>
+  <text x="428" y="250" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#a1a1aa">外设模块区（非 NFC 感应区）</text>
+
+  <!-- Trap 2: 鸿蒙核心板芯片 [0.43, 0.62, 0.33, 0.26] => x=310, y=285, w=238, h=120 -->
+  <rect x="312" y="286" width="234" height="114" rx="8" fill="#1f2937" stroke="#64748b" stroke-width="1.5"/>
+  <text x="429" y="334" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.5" font-weight="700" fill="#f8fafc">鸿蒙核心板 (Hi3861)</text>
+  <text x="429" y="360" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#cbd5e1">传感器扩展接口与主控芯片</text>
+
+  <!-- Right IO ports decoration -->
+  <rect x="572" y="106" width="82" height="284" rx="8" fill="#27272a" stroke="#52525b"/>
+  <text x="613" y="248" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#a1a1aa">IO 扩展口</text>
+
+  <!-- Bottom left switches decoration -->
+  <text x="76" y="366" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11.5" fill="#a1a1aa">底边：电源开关 (OFF/ON) · 复位按键 · 用户按键</text>
+
+</svg>

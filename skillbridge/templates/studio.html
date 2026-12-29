@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}我的创作 · SkillBridge{% endblock %}
+{% block content %}
+<section class="page-bar reveal">
+  <div>
+    <div class="hero-kicker">CREATOR ARCHIVE</div>
+    <h1>你好，{{ user.name }}{% if user.is_sample %} <span class="stamp stamp-sample" style="vertical-align:middle;">示例账号</span>{% endif %}</h1>
+    <p class="sub">{{ user.course_name }} · 管理我制作的演练与练习记录。</p>
+  </div>
+  <div class="stamp-row">
+    <a class="btn btn-primary btn-small" href="/drills/new">+ 制作新演练</a>
+    <a class="btn btn-ghost btn-small" href="/">返回目录</a>
+  </div>
+</section>
+
+<div class="studio-split reveal reveal-d1">
+  <section class="studio-stage-col">
+    <h2>我制作的演练（{{ my_drills|length }}）</h2>
+    {% if my_drills %}
+      <div class="ledger" style="margin-top:12px;">
+        {% for d in my_drills %}
+          <div style="padding:18px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+            <div>
+              <div class="stamp-row" style="margin-bottom:6px;">
+                <span class="stamp stamp-cat">{{ CATEGORIES[d.category] }}</span>
+                {% if d.is_sample %}<span class="stamp stamp-sample">示例演练</span>{% endif %}
+                <span class="mono small muted">{{ d.step_count }} 步 · 演练 {{ d.stats.total_runs }} 次</span>
+              </div>
+              <h3 style="margin-bottom:0;"><a href="/drills/{{ d.id }}/play">{{ d.title }}</a></h3>
+            </div>
+            <div class="stamp-row" style="gap:12px;">
+              <a class="btn btn-primary btn-small" href="/drills/{{ d.id }}/play">演练</a>
+              <div class="inline-links">
+                <a href="/drills/{{ d.id }}/heatmap">热力图</a>
+                <a href="/drills/{{ d.id }}/edit">编辑</a>
+              </div>
+              <form method="post" action="/drills/{{ d.id }}/delete" class="inline-form" onsubmit="return confirm('确定删除这套演练吗？');">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <button type="submit" class="link-btn" style="color:var(--vermilion);">删除</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-editorial" style="margin-top:12px;">
+        <p class="muted" style="margin-bottom:14px;">还没有制作演练，上传截图即可快速创建。</p>
+        <a class="btn btn-primary btn-small" href="/drills/new">制作第一套演练</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="studio-side-col">
+    <h2>最近演练记录</h2>
+    {% if my_runs %}
+      <div style="margin-top:12px;">
+        {% for r in my_runs %}
+          <div class="tip-entry">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
+              <strong><a href="/drills/{{ r.drill_id }}/play">{{ r.drill_title }}</a></strong>
+              <span class="stamp">{% if r.mode == 'exam' %}自测{% else %}引导{% endif %}</span>
+            </div>
+            <div class="mono small muted" style="margin-top:6px;">
+              {% if r.passed %}已通关{% else %}未完成{% endif %} · 拦截 {{ r.trap_hits }} · {{ r.duration_sec }}s · {{ r.completed_at|date_only }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="small muted" style="margin-top:12px;">暂无个人演练记录。</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

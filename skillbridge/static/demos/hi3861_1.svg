@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+  <defs>
+    <filter id="winShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#18181b" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <rect width="720" height="460" fill="#eae8e3"/>
+  <rect x="20" y="18" width="680" height="424" rx="12" fill="#ffffff" stroke="#d6d3d1" filter="url(#winShadow)"/>
+  <path d="M20 30 Q20 18 32 18 L688 18 Q700 18 700 30 L700 54 L20 54 Z" fill="#f5f5f4"/>
+  <line x1="20" y1="54" x2="700" y2="54" stroke="#e7e5e4"/>
+  <text x="38" y="40" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13.5" font-weight="600" fill="#292524">Windows 移动热点设置 · 选择网络频带</text>
+  <text x="680" y="40" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="11" fill="#a8a29e">示例界面</text>
+  
+  <text x="64" y="100" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#18181b">编辑移动热点属性</text>
+  <text x="64" y="128" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="#71717a">为 Hi3861 鸿蒙开发板准备课堂 Wi-Fi 热点，请点击正确的网络频带：</text>
+
+  <!-- Trap 1: 任何可用频率 [0.10, 0.34, 0.80, 0.14] => x=72, y=156, w=576, h=64 -->
+  <rect x="72" y="156" width="576" height="62" rx="8" fill="#fafaf9" stroke="#d6d3d1" stroke-width="1.4"/>
+  <text x="96" y="186" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.5" font-weight="600" fill="#27272a">任何可用频率（系统默认）</text>
+  <text x="96" y="207" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#71717a">系统可能自动切换到 5 GHz 频段</text>
+
+  <!-- Target: 2.4 GHz [0.10, 0.52, 0.80, 0.14] => x=72, y=239, w=576, h=64 -->
+  <rect x="72" y="238" width="576" height="64" rx="8" fill="#e9f2ee" stroke="#1f513f" stroke-width="2"/>
+  <text x="96" y="269" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="16.5" font-weight="700" fill="#1f513f">2.4 GHz</text>
+  <text x="96" y="291" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#527968">安全类型：WPA2 个人 · 兼容 Hi3861 无线模组</text>
+
+  <!-- Trap 2: 5 GHz [0.10, 0.70, 0.80, 0.14] => x=72, y=322, w=576, h=64 -->
+  <rect x="72" y="320" width="576" height="62" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4"/>
+  <text x="96" y="350" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="15.5" font-weight="600" fill="#991b1b">5 GHz</text>
+  <text x="96" y="371" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12" fill="#b91c1c">高速频段（部分嵌入式 Wi-Fi 芯片不支持）</text>
+
+</svg>
