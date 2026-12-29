@@ -1122,15 +1122,54 @@ def _port_in_use(host: str, port: int) -> bool:
         probe.close()
 
 
+def _is_skillbridge_running(host: str, port: int) -> bool:
+    """Verify whether the service listening on host:port is actually SkillBridge."""
+    from urllib.request import urlopen
+
+    try:
+        with urlopen(f"http://{host}:{port}/manifest.webmanifest", timeout=1.0) as resp:
+            return resp.status == 200 and b"SkillBridge" in resp.read(512)
+    except Exception:
+        return False
+
+
+def _pick_available_port(host: str, preferred: int = 8000) -> int:
+    for candidate in range(preferred, preferred + 20):
+        if not _port_in_use(host, candidate):
+            return candidate
+    return preferred
+
+
 def _open_browser(url: str) -> None:
+    """Open url in the user's default browser (Windows ShellExecute first)."""
+    startfile = getattr(os, "startfile", None)
+    if startfile is not None:
+        try:
+            startfile(url)
+            if sys.stdout:
+                print("browser opened via os.startfile")
+            return
+        except Exception as exc:
+            if sys.stdout:
+                print(f"os.startfile failed: {exc!r}")
+
+    try:
+        if webbrowser.open(url):
+            if sys.stdout:
+                print("browser opened via webbrowser")
+            return
+    except Exception as exc:
+        if sys.stdout:
+            print(f"webbrowser failed: {exc!r}")
+
     candidates = []
     for env_name in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
         base = os.environ.get(env_name)
         if not base:
             continue
         for rel in (
-            ("Google", "Chrome", "Application", "chrome.exe"),
             ("Microsoft", "Edge", "Application", "msedge.exe"),
+            ("Google", "Chrome", "Application", "chrome.exe"),
             ("Quark", "Application", "quark.exe"),
         ):
             exe = Path(base).joinpath(*rel)
@@ -1146,18 +1185,6 @@ def _open_browser(url: str) -> None:
         except Exception as exc:
             if sys.stdout:
                 print(f"browser launch failed ({exe.name}): {exc!r}")
-
-    try:
-        webbrowser.open(url)
-    except Exception:
-        pass
-
-    startfile = getattr(os, "startfile", None)
-    if startfile is not None:
-        try:
-            startfile(url)
-        except Exception:
-            pass
 
 
 def _detect_lan_ip() -> str:
@@ -1184,19 +1211,24 @@ def main():
     )
     host = "0.0.0.0" if lan_mode else os.environ.get("SKILLBRIDGE_HOST", "127.0.0.1")
     port = int(os.environ.get("SKILLBRIDGE_PORT") or os.environ.get("PORT") or "8000")
-    local_url = f"http://127.0.0.1:{port}"
     probe_host = "127.0.0.1"
 
     if not headless and _port_in_use(probe_host, port):
-        if sys.stdout:
-            print("=" * 60)
-            print("  SkillBridge 已在运行，正在为你打开浏览器...")
-            print(f"  如果浏览器未弹出，请手动访问：{local_url}")
-            print("=" * 60)
-            sys.stdout.flush()
-        _open_browser(local_url)
-        time.sleep(3)
-        return
+        if _is_skillbridge_running(probe_host, port):
+            existing_url = f"http://{probe_host}:{port}"
+            if sys.stdout:
+                print("=" * 60)
+                print("  SkillBridge 已在后台运行，正在为你打开浏览器...")
+                print(f"  页面地址：{existing_url}")
+                print("  （若浏览器已在后台，请切换浏览器查看；几秒后自动关闭此提示窗）")
+                print("=" * 60)
+                sys.stdout.flush()
+            _open_browser(existing_url)
+            time.sleep(5)
+            return
+        port = _pick_available_port(probe_host, port + 1)
+
+    local_url = f"http://{probe_host}:{port}"
 
     db.init_db()
     if sys.stdout:
