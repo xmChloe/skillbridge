@@ -482,3 +482,29 @@ def test_author_can_edit_and_delete_own_drill_and_logout_checks_csrf(client):
     assert status == 303
     assert dict(headers)["Location"].startswith("/?msg=")
 
+
+def test_pwa_manifest_service_worker_and_touch_editor(client):
+    status, hdrs, raw = client.request("/manifest.webmanifest")
+    assert status == 200
+    assert "application/manifest+json" in dict(hdrs)["Content-Type"]
+    manifest = json.loads(raw)
+    assert manifest["display"] == "standalone"
+    assert manifest["start_url"] == "/"
+
+    status, hdrs, sw_body = client.request("/sw.js")
+    assert status == 200
+    assert "javascript" in dict(hdrs)["Content-Type"]
+    assert dict(hdrs).get("Service-Worker-Allowed") == "/"
+    assert "caches.open" in sw_body
+
+    status, _, home_html = client.request("/")
+    assert status == 200
+    assert 'rel="manifest"' in home_html
+    assert 'navigator.serviceWorker.register("/sw.js")' in home_html
+
+    client.login()
+    status, _, editor_html = client.request("/drills/new")
+    assert status == 200
+    assert "pointerdown" in editor_html
+
+

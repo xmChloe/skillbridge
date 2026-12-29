@@ -2,9 +2,15 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d5744">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SkillBridge">
   <title>{% block title %}SkillBridge 技能桥{% endblock %}</title>
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" href="/static/logo.png">
+  <link rel="apple-touch-icon" href="/static/logo.png">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -17,6 +23,7 @@
       <nav class="nav">
         <a href="/">演练目录</a>
         <a href="{% if user %}/drills/new{% else %}/login?next=/drills/new{% endif %}">制作演练</a>
+        <button type="button" id="pwaInstallBtn" class="care-toggle" style="display:none;">安装到桌面</button>
         <button type="button" id="globalCareToggle" class="care-toggle" aria-pressed="false">大字模式</button>
         {% if user %}
           <a href="/studio">我的创作</a>
@@ -71,6 +78,31 @@
           applyCare(next);
         });
       }
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      }
+
+      var deferredPrompt = null;
+      var installBtn = document.getElementById("pwaInstallBtn");
+      window.addEventListener("beforeinstallprompt", function (ev) {
+        ev.preventDefault();
+        deferredPrompt = ev;
+        if (installBtn) installBtn.style.display = "inline-flex";
+      });
+      if (installBtn) {
+        installBtn.addEventListener("click", function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(function () {
+            deferredPrompt = null;
+            installBtn.style.display = "none";
+          });
+        });
+      }
+      window.addEventListener("appinstalled", function () {
+        if (installBtn) installBtn.style.display = "none";
+      });
     })();
   </script>
   {% block scripts %}{% endblock %}

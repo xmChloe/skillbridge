@@ -65,8 +65,8 @@
         </div>
 
         <div class="form-row-2">
-          <label class="small" style="font-weight:600;">上传本地截图（PNG/JPG/WEBP ≤ 3MB）
-            <input type="file" id="uploadInput" accept=".png,.jpg,.jpeg,.webp">
+          <label class="small" style="font-weight:600;">拍照或上传截图（PNG/JPG/WEBP ≤ 3MB）
+            <input type="file" id="uploadInput" accept="image/png,image/jpeg,image/webp">
           </label>
           <label class="small" style="font-weight:600;">或选用内置示例底图
             <select id="backdropSelect">
@@ -315,8 +315,12 @@
     };
   }
 
-  editorCanvas.addEventListener("mousedown", function (ev) {
+  editorCanvas.addEventListener("pointerdown", function (ev) {
+    if (ev.button && ev.button !== 0) return;
     ev.preventDefault();
+    if (editorCanvas.setPointerCapture) {
+      try { editorCanvas.setPointerCapture(ev.pointerId); } catch (e) {}
+    }
     var p = relCoords(ev);
     dragging = true;
     startX = p.x;
@@ -328,8 +332,9 @@
     drawPreview.style.height = "0%";
   });
 
-  window.addEventListener("mousemove", function (ev) {
+  editorCanvas.addEventListener("pointermove", function (ev) {
     if (!dragging) return;
+    ev.preventDefault();
     var p = relCoords(ev);
     var x = Math.min(startX, p.x);
     var y = Math.min(startY, p.y);
@@ -341,7 +346,7 @@
     drawPreview.style.height = (h * 100) + "%";
   });
 
-  window.addEventListener("mouseup", function (ev) {
+  function finishDrag(ev) {
     if (!dragging) return;
     dragging = false;
     drawPreview.style.display = "none";
@@ -370,6 +375,12 @@
       renderTrapControls();
     }
     renderZones();
+  }
+
+  editorCanvas.addEventListener("pointerup", finishDrag);
+  editorCanvas.addEventListener("pointercancel", function () {
+    dragging = false;
+    drawPreview.style.display = "none";
   });
 
   document.getElementById("addStepBtn").addEventListener("click", function () {
